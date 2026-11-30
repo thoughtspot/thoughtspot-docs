@@ -276,100 +276,188 @@ To manage your skills, click your user menu in the upper right and select *Skill
 * **The "When" logic:** Each skill includes a description of *when* the agent should invoke it, helping the AI understand which specialized task it is facing.
 * **Sharing and privacy:** Skills are **Global** (available to the org) to ensure that an agent being allocated a given skill will function with consistency across all users leveraging it.
 
+// =====================================================================
+// DRAFT: Replaces the "Memory: personalizing the experience" section and
+// the "Using Personal memory" section in agentspot-use-agent.adoc
+// (currently ~lines 279-375). The [#import-context] section is kept,
+// with revised paste steps (see below).
+// Source: SCAL-312275 and children (SCAL-310107, SCAL-311249,
+// SCAL-313013, SCAL-312598, SCAL-312599).
+// =====================================================================
+
 == Memory: personalizing the experience
-While *Instructions* reside within an agent and *Skills* focus on tasks, **Memory** allows AgentSpot to improve its understanding of your preference and improve the quality of its work over time. The more you use AgentSpot, the better it gets!
 
-AgentSpot maintains three types of memories:
+While *Instructions* reside within an agent and *Skills* focus on tasks, *Memory* lets AgentSpot learn your preferences and context so the quality of its work improves over time.
 
-. **Agent memory**:
-+
-Agent memory allows agents' creators to refine how the agent behaves as it goes through tasks together, improving the agent's accuracy and efficiency over time and ensuring that everyone using this agent benefits from these learnings. Agent creators can view and modify an agent's memory. Conversations with agents will result in memory being updated either in the agent's memory, or on the user's memory.
-+
-Owners, editors, and admins manage an agent's shared memory. Anyone else who opens an agent's memory page sees only their own notes for that agent, listed under *Just for you*, and can still edit or delete them. These notes also appear under *For specific agents* on your Memory page.
-// TODO: verify with engineering — confirm the "Just for you" and "For specific agents" section labels in the UI
+AgentSpot keeps three kinds of memory.
+Each one applies to a different set of conversations and is managed by different people:
 
-+
-If you can edit an agent, you can also keep your own notes for that agent from its memory page. Only you see these notes, and you can edit or delete them. Owners, editors, and admins manage the agent's shared memory on the same page. Anyone else sees only their own notes.
-// TODO: verify with engineering — confirm who can open an agent's memory page and the section labels shown there
+[cols="1,2,2", options="header"]
+|===
+| Memory | Where it applies | Who manages it
 
-. *Personal memory*:
-+
-Personal memory tracks the platform's growing understanding of a user's work style and key facts, improving accuracy over time. Connected applications can optionally provide regular updates on the user to keep the memory up to date. Users can view their memory. Think of it as the platform learning how each person works so agents give better answers over time.
-+
-Your *Personal memory* page also lists your agent-only memories. These are memories you have for one specific agent, kept apart from the memories every agent uses.
-// TODO: verify with engineering — confirm how agent-only memories are labeled and grouped on the Personal memory page
-. *Org memory*:
-+
-Org memory allows administrators to teach AgentSpot key facts about your organization, ensuring that each agent and each workflow across the organization is grounded in your company's context. The company memory can automatically grow over time based on agents' conversations. Administrators can always view and modify the company memory. If you're an administrator, see xref:agentspot-admin.adoc#org-memory[Org memory].
+| *Personal memory*
+| Every conversation you have, with every agent.
+| You.
 
+| *Agent memory*
+| Every conversation with one specific agent.
+| The agent's owners, editors, and AgentSpot administrators.
+Other users can keep private notes for the agent that only they see.
 
-Memory shapes how all agents across the platform interact with you based on your preferences:
+| *Org memory*
+| Every agent and workflow in your organization.
+| AgentSpot administrators.
+See xref:agentspot-admin.adoc#org-memory[Org memory].
+|===
 
-* **Format Preferences:** e.g., "Always use the metric system."
-* **Persona/Mindset:** e.g., "Always answer through the lens of a Product Manager."
-* **Tone & Style:** e.g., "Maintain a friendly, casual tone" or "Be strictly professional and concise."
+When an agent saves something to memory during a chat, it tells you where it saved it and why: your personal memory, a note just for you with that agent, the agent's shared memory, or your organization's memory.
+If it chose the wrong place, ask the agent to move it, or edit it from the memory page.
+// TODO: verify with engineering — confirm users can ask the agent to move a memory to a different scope
 
-The personal, agent, and admin memory pages list memories grouped by every topic, so you can view your full set of memories organized for easier management.
+The Personal memory, Agent memory, and Org memory pages list memories grouped by topic, so you can browse and manage your full set of memories in one view.
 
-[IMPORTANT]
-====
-Memory is the "DNA" of your user experience. It ensures that every agent you interact with—regardless of its specific function—understands how you prefer to work.
-====
+[#agent-memory]
+=== Agent memory
 
-[#import-context]
-=== Import context from another AI tool
+Agent memory holds what an agent learns while working with people: facts, instructions, terminology, and playbooks that make it more accurate in its specific job.
+Because agent memory is shared, everyone who uses the agent benefits from what it learns.
 
-If you have been using another AI tool such as ChatGPT or Claude, you can bring the context it has learned about you into AgentSpot. This gives AgentSpot a head start in understanding how you work, so every agent you interact with delivers more relevant, personalized responses from your first conversation.
+What happens to something the agent learns depends on your access to the agent:
 
-. Open the AI tool you have been using (ChatGPT, Claude, or a previous version of AgentSpot) and paste the following prompt:
-+
-[source]
-----
-Export all of my stored memories and any context you've learned
-about me from past conversations. Preserve my words verbatim
-where possible, especially for instructions and preferences.
+* *If you can edit the agent* (owner, editor, or administrator), the agent saves what it learns to the agent's shared memory, and it applies to everyone who uses the agent.
+* *If you can only use the agent*, the agent saves what it learns as a note just for you.
+The note applies only when you chat with that agent, and no one else sees it.
+You can find these notes on your *Personal memory* page.
+// TODO: verify with engineering — confirm the section label for agent-only notes on the Personal memory page ("For specific agents"?) and whether non-editors can also open the agent's memory page to see them under "Just for you"
 
-Categories (output in this order):
-1. Instructions – Rules I've asked you to follow: tone, format,
-   style, "always do X", "never do Y"
-2. Personal info – Name, role, background, anything biographical
-3. Preferences – Tools, workflows, communication style
-4. Ongoing projects – Active work, goals, recurring topics
-5. Other context – Anything else you know about me
+==== Viewing and editing agent memory
 
-Output: Wrap the entire export in a single code block for
-easy copying.
-----
-+
-. Copy the output that your AI tool generates.
-. In AgentSpot, click your user menu in the upper right and select *Personal memory*.
-. Paste the copied output into your personal memory and save your changes.
+If you can edit an agent, you can view and change its shared memory:
 
-Your agents now have context about your preferences, role, and work style, and can give more personalized responses.
+. Open the agent.
+. Click *Edit Agent*.
+. Select *Memory*.
+// TODO: verify with engineering — SCAL-312598 moved the agent memory entry point into Edit. Confirm the exact label and location, and whether there is also an entry point from inside a chat.
+. Add, edit, or delete facts, instructions, and playbooks.
 
-TIP: You can also populate your memory by asking an agent to remember key details from a document. For example, ask an agent to read a PDF or Confluence page and remember the definitions it contains. The agent saves the relevant facts to memory automatically.
+NOTE: Changes you make while building or editing an agent in Edit mode update the agent's instructions, not its memory.
+Edit mode doesn't save to memory, so experimenting with a draft can't add unwanted entries to the agent's memory or your own.
 
-=== Using Personal memory
+==== Results agents remember between conversations
 
-You control whether AgentSpot uses memory for you. To manage it, click your user menu in the upper right and select *Personal memory*.
+Agents also remember key findings from questions they've already answered for you, for 7 days.
+This lets an agent compare new results with earlier ones, for example to tell you how a number has changed since you last asked.
+// TODO: verify with engineering — confirm this is user-visible, still on by default, and whether it can be turned off (key_conversation_findings, 7-day TTL)
 
-You can enable or disable the following settings:
+[#_using_personal_memory]
+=== Personal memory
 
-* *Personal memory* contains facts, preferences, and context you've explicitly added or imported. Turning it off means agents stop reading from your memory.
-* *Learn about me from conversations* contains facts that AgentSpot saves about you as you chat. Turning it off means your memory only contains what you've manually added.
-+
+Personal memory is what AgentSpot knows about you: your role, how you like to work, and what you're focused on.
+It applies to every conversation, with every agent, so you don't have to re-explain your background each time you start a new chat.
+
+To open it, click your user menu in the upper right and select *Personal memory*.
+
+==== Personal memory sections
+
+Personal memory is organized into four sections:
+
+[cols="1,3", options="header"]
+|===
+| Section | What belongs here
+
+| *About me*
+| Your name, role, team, and responsibilities.
+
+| *My preferences*
+| How you want agents to respond: tone, format, level of detail, and rules such as "Always use the metric system."
+
+| *Top of mind*
+| Your current projects, goals, and priorities.
+
+| *Brief history*
+| Background that helps agents understand your context, such as past roles and completed projects.
+|===
+// TODO: verify with engineering — confirm section descriptions, especially Brief history
+
+Memories come from three places: what you add yourself, what agents learn about you in conversations, and what AgentSpot learns from your connected apps.
+When the same information arrives from more than one place, AgentSpot merges it into the relevant section rather than adding a duplicate.
+
+==== Editing your personal memory
+
+. Click your user menu in the upper right and select *Personal memory*.
+. Find the section you want to change.
+. Add, edit, or remove content, and save your changes.
+
+To remove *_everything_* in your personal memory, do the following:
+
+. Click the 3-dot menu (...) in the upper-right portion of the page and click *Clear all memory*.
+. In the *Clear all personal memory?* section on the page, click *Yes, clear everything*.
+
+==== Learning from your connected apps
+
+AgentSpot can fill in your personal memory from the apps you've connected, such as your email, calendar, or documents.
+
+To fill in your memory right away, for example when you first start using AgentSpot, click *Auto-fill from connectors*.
+AgentSpot shows the progress of the update and adds what it finds to your memory sections.
+
+==== Memory settings
+
+On the *Personal memory* page, you can turn the following settings on or off:
+
+* *Personal memory*: When on, agents use your personal memory in conversations.
+When off, agents stop reading from your memory.
+* *Learn about me from conversations*: When on, agents can save facts about you as you chat.
+When off, your memory contains only what you add yourself.
+
 [.bordered]
 image::personal-memory.png[]
 
-When AgentSpot captures a new memory, it prompts you for explicit consent before saving.
+When an agent wants to save something new about you, it asks for your consent first.
 
-When an agent saves something to memory during a chat, it tells you where the memory is saved — your personal memory, a note just for you with that agent, the agent's shared memory, or your organization's memory — so you know where to find it later.
+Changes to these settings, or to your organization's memory settings, apply to chats that are already open, starting with the next message you send.
 
 NOTE: Personal memory is turned off in shared chats for everyone in the chat, including the chat owner.
 // TODO: verify with engineering — SCAL-343181 says personal memory is off in shared chats. Confirm that this covers both reading from and saving to personal memory.
 
-NOTE: Your administrator can also turn memory off for the whole organization. When memory is off at the organization level, it stays off for every user.
+NOTE: Your administrator can turn memory off for your whole organization.
+When memory is off at the organization level, it stays off for every user, regardless of your personal settings.
 
-Changes to these settings, or to your organization's memory settings, also apply to chats that are already open, starting with the next message you send.
+[#memory-limits]
+=== How much memory agents use
 
-The Personal memory, Agent Memory, and Org memory pages (for administrators) now display memories grouped by every available topic, so you can browse and manage your full set of memories in one view.
+Agents load a limited amount of memory at the start of each conversation.
+Organization memory is loaded first, then agent memory, then personal memory.
+If your organization and agent memory are large, some of your personal memory may not be loaded.
+
+For the best results, keep memory entries short and specific, and remove entries that are out of date.
+// TODO: verify with engineering — the current shared limit is 9,000 characters across all three. Confirm whether to publish the number. Also add to agentspot-limitations.adoc.
+
+// =====================================================================
+// REVISED STEPS for the existing [#import-context] section.
+// Replace the last two numbered steps ("In AgentSpot, click your user
+// menu..." and "Paste the copied output...") with the following.
+// =====================================================================
+
+. In AgentSpot, click your user menu in the upper right and select *Personal memory*.
+. Paste each part of the copied output into the matching section:
++
+[cols="1,1", options="header"]
+|===
+| Exported category | Personal memory section
+
+| Personal info
+| *About me*
+
+| Instructions and Preferences
+| *My preferences*
+
+| Ongoing projects
+| *Top of mind*
+
+| Other context
+| *Brief history*
+|===
++
+// TODO: verify with engineering — confirm this mapping, or whether pasting the whole export into one section (or into a chat with "remember this") sorts it automatically
+. Save your changes.
