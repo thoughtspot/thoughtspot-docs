@@ -1,11 +1,11 @@
 = Preparing an external app for an AgentSpot connector
-:last_updated: Oct 30, 2026
+:last_updated: Nov 30, 2026
 :linkattrs:
 :experimental:
 :page-layout: default-agentspot-no-index
 :page-aliases:
 :description: Learn what to set up in an external application before you add it as a connector in AgentSpot.
-:jira: SCAL-330488
+:jira: SCAL-330488, SCAL-336522, SCAL-344295, SCAL-344296
 
 [.lead]
 Some applications require you to turn on MCP access and create credentials on their side before AgentSpot can connect to them. Use this page to prepare the application, collect the values AgentSpot asks for, and fix common setup problems.
@@ -70,15 +70,20 @@ Depending on the application, AgentSpot asks for some or all of the following va
 // TODO: verify with engineering — confirm the exact field labels in the Register window (for example, "Token" or "Bearer token") and the Authentication option labels (for example, "OAuth 2.1", "Bearer", "None")
 
 TIP: Leave *Client ID* and *Client Secret* empty for connectors that support automatic registration. AgentSpot registers itself with the vendor when you connect.
-// TODO: verify with engineering — confirm which catalog connectors register automatically, and what AgentSpot shows when a vendor does not support automatic registration
+If a vendor does not support automatic registration, AgentSpot asks for the values it needs, with any values the catalog already includes filled in.
+// SOURCE: SCAL-344296
+// TODO: verify with engineering — confirm which catalog connectors register automatically
 
 == General setup process
 
 . *In the external application*: Turn on MCP access and note the MCP server URL, if the vendor provides one.
 . *In the external application*: If the vendor requires an OAuth app, create one. Add `https://oauth.thoughtspot.app/callback` as a redirect URL, and note the Client ID and Client Secret.
-. *In AgentSpot*: Go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors* and add the connector with the values you collected. For details, see xref:agentspot-admin.adoc#managing-connectors[Managing connectors].
+. *In AgentSpot*: Add the connector with the values you collected. You can add it in either of the following places:
+** image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors*. For details, see xref:agentspot-admin.adoc#managing-connectors[Managing connectors].
+** The Agent builder, when an agent you are building needs the app. For details, see xref:agentspot-create-agent.adoc#connect-during-build[Connecting apps while you build].
 . *Connect your own account*: From your user menu, select *Connectors* and click *Connect* on the new connector.
-. *Share the connector* with your organization when it works. For details, see xref:agentspot-admin.adoc#managing-connectors[Sharing a connector with your organization].
+If you added the connector from the Agent builder, you sign in as part of the same flow, so you can skip this step.
+. *Share the connector* with your organization when it works. Connectors you add from the Agent builder are shared automatically. For details, see xref:agentspot-admin.adoc#sharing-connectors[Sharing a connector with your organization].
 
 // SOURCE: eureka/arsenal/docs/test-connection-flow.md
 // TODO: verify with engineering — confirm the label of the test control in the Register window

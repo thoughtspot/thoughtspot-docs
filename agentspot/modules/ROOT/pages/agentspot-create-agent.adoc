@@ -1,9 +1,10 @@
 = Creating an Agent in AgentSpot
-:last_updated: Nov 16, 2026
+:last_updated: Nov 30, 2026
 :linkattrs:
 :experimental:
 :page-aliases:
 :description: Learn how to create an Agent in AgentSpot
+:jira: SCAL-336519, SCAL-336522, SCAL-344296, SCAL-344297
 
 [.lead]
 Build, test, and share your first AgentSpot Agent end-to-end.
@@ -77,7 +78,7 @@ This helps the Agent understand your preferred format, tone, and output more eff
 AgentSpot automatically builds the Agent from your description, selecting the appropriate connectors, tools, skills, and generating instructions.
 The side panel opens as the Agent builds, showing each component as it is configured.
 . Review the components in the side panel and adjust as needed.
-For details on each component, see <<Agent-components,Agent components>>.
+For details on each component, see <<agent-components,Agent components>>.
 . Enter a name for your Agent and select an avatar.
 . (Optional) If your Agent will need to coordinate complex tasks at the same time, you can enable
 *Allow creating subagents* at the bottom of the right-hand panel in the the Agent builder. When enabled, your Agent can delegate parts of a task to specialized subagents that it coordinates at run time, rather than handling everything in a single Agent.
@@ -85,6 +86,29 @@ For details on each component, see <<Agent-components,Agent components>>.
 
 NOTE: After saving, AgentSpot exits the builder and opens your Agent with a set of suggested conversation starters.
 Test a few conversations before sharing — you can return to edit mode at any time and refine the instructions based on how the Agent performs.
+
+[#start-from-template]
+=== Starting from a template
+
+Instead of describing your Agent from scratch, you can start from a template.
+Templates are ready-made Agents for common jobs, grouped by function, such as Sales, Finance, or Chief of Staff.
+
+To start from a template, do the following:
+
+. On the AgentSpot home page, click a template idea card, or go to the *Discover* tab and open the template gallery.
+. Select the template you want.
++
+AgentSpot opens the Agent builder prefilled with the template's starting configuration, including its instructions and the categories of apps it needs.
+. If the template needs apps that are not connected yet, AgentSpot walks you through connecting them.
+For details, see <<connect-during-build,Connecting apps while you build>>.
+. Review the components in the side panel and adjust as needed.
+. Click *Save Agent*.
+
+TIP: You can also ask Scout to build an Agent for you.
+Scout opens the Agent builder with your request filled in but not sent, so you can review it before you start.
+
+// SOURCE: SCAL-337288
+// TODO: verify with engineering — confirm the label of the template gallery entry point on the Discover tab
 
 == Step 3: Share the Agent
 
@@ -109,23 +133,103 @@ To send someone a link to the agent, click *Copy link* at the bottom left of the
 Invited teammates get the agent once they accept the invitation and sign in to AgentSpot.
 ====
 
+[#connecting-applications]
 == Connecting applications
-To provide value, agents require context and the ability to act. If an Agent requires external data (e.g., from Notion or Salesforce), you will be prompted to connect.
+
+To provide value, agents require context and the ability to act.
+When an Agent needs data or actions from an external application, such as a CRM, email, calendar, or cloud storage app, AgentSpot helps you connect it while you build.
+
+// SOURCE: SCAL-336519, SCAL-336522
+
+[#connect-during-build]
+=== Connecting apps while you build
+
+You don't need to set up apps in Admin Settings before you build.
+When you build an Agent from a template or from a request to Scout, AgentSpot checks which apps the Agent needs.
+If an app is not connected yet, the builder pauses and walks you through connecting it, then continues where it left off.
+
+If every app the Agent needs is already connected, the builder skips this step.
+
+// TODO: verify with engineering — confirm whether the same flow runs when you build from your own prompt with *Create new Agent*
+
+What you see depends on your privileges:
+
+[cols="1,3", options="header"]
+|===
+| Privilege | What happens
+
+| *Can manage AgentSpot*
+| You add the app to your organization and connect your own account in one flow, without leaving the builder.
+
+| *Can access AgentSpot*
+| AgentSpot tells you that an administrator needs to add the app.
+The build continues with the apps that are available to you.
+|===
+
+==== Connecting an app as an administrator
+
+When the builder asks you to connect an app, do the following:
+
+. If more than one app can fill the need, choose the app you want.
+For details, see <<choose-app-for-category,Choosing an app for a connector category>>.
+. Add the app to your organization.
++
+If AgentSpot already knows the app's settings, such as its MCP server URL or OAuth client, it fills them in and skips this screen.
+Otherwise, AgentSpot asks for the values the app requires, such as the *Server URL* and *Client ID*, with any values the connector catalog already includes filled in.
+For what each value is and where to find it, see xref:agentspot-connector-setup.adoc#values-to-collect[Values to collect].
+. Sign in to the app and approve the requested permissions.
++
+The builder continues automatically.
+
+If the Agent needs more than one app, AgentSpot shows them one at a time, in the order the build needs them.
+
+An app you add this way is shared with everyone in your organization, and AgentSpot remembers it, so later builds do not ask for it again.
+For details, see xref:agentspot-admin.adoc#sharing-connectors[Sharing a connector with your organization].
+
+NOTE: Some apps, such as Salesforce and Slack, need setup in the app itself before AgentSpot can connect to them.
+For the steps, see xref:agentspot-connector-setup.adoc[].
+
+NOTE: You can't add a custom connector from the builder.
+To add one, go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors*.
+For details, see xref:agentspot-admin.adoc#managing-connectors[Adding a connector].
+
+// SOURCE: SCAL-344295, SCAL-344296
+
+[#finish-skipped-connection]
+==== If an app can't be connected
+
+If adding the app or signing in to it fails, or you skip it, AgentSpot does not stop the build.
+It moves on to the next app the Agent needs and finishes building the Agent.
+
+The parts of the Agent that depend on the missing app are marked as unavailable or incomplete, so you can see what is left to finish.
+To finish them later, open the Agent, click *Edit Agent*, and connect the app from its setup prompt in the side panel.
+
+// TODO: verify with engineering — confirm how an incomplete capability is labeled in the builder, and the exact steps to connect the app later
+
+[#choose-app-for-category]
+=== Choosing an app for a connector category
+
+Some agents, especially those built from a template, need a category of app, such as a CRM or email, rather than one specific app.
+When more than one app can fill that category, AgentSpot asks you which one to use instead of picking one for you.
+
+* The list shows only apps that AgentSpot has a connector for.
+* The apps the template suggests appear first.
+Other matching apps from your organization's connector catalog are also available.
+* If only one app matches the category, AgentSpot selects it for you.
+* You choose one app for each category.
+
+The connector cards and setup steps in the Agent builder are grouped by category.
+
+// SOURCE: SCAL-344297
+
+=== Connecting your account to an Agent's apps
+
+When you use an Agent that relies on an app you have not connected to, AgentSpot prompts you to connect.
 
 . *Identify requirements*: The Agent interface indicates if an application is not yet connected.
 . *Authenticate*: Click *Connect*.
 . *Authorize*: Complete the authentication flow in the pop-up window to grant AgentSpot access.
 . Once connected, the Agent can search for context and perform tasks such as creating tickets or updating records.
-
-// SOURCE: SCAL-337382, PR #2207
-
-=== Building with apps that are not connected yet
-
-You don't need to connect every app before you build. If your prompt calls for an app you have not connected yet, the Agent builder can still include it in the Agent. The builder shows a setup prompt for each unconnected app, and you can connect it from there without leaving the builder.
-
-=== Choosing an app for a connector category
-
-Some agents, especially those built from a template, require a category of connector rather than one specific app. When more than one app can fill that category, AgentSpot asks you which app to use instead of picking one for you. Connector categories come from your organization's connector catalog, and the connector cards and setup steps in the Agent builder are grouped by those categories.
 
 == Managing your agents
 When you find a useful Agent in the library, you must decide how to keep it:
