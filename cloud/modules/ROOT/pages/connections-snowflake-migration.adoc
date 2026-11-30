@@ -1,0 +1,45 @@
+= Migrating Snowflake connections from Service Account to Key Pair authentication
+:page-last_updated: 4/25/25
+:author: Naomi
+:linkattrs:
+:experimental:
+:description: Follow these steps to migrate your Snowflake account from Service Account to Key Pair authentication.
+:connection: Snowflake
+:jira: SCAL-247865, SCAL-352560
+
+Snowflake is blocking sign-in with a password alone, in phases. The final phase runs from August to October 2026, and Snowflake schedules it per account; see link:https://docs.snowflake.com/en/user-guide/security-mfa-rollout#deprecation-timeline[Snowflake's MFA rollout]. Move Snowflake connections that use a username and password to Key Pair, Personal Access Token or OAuth before your account's date.
+
+If you use a Personal Access Token, Snowflake requires a network policy on the service user that allows ThoughtSpot's IP addresses.
+
+To migrate from Service Account to Key Pair authentication, follow these steps:
+
+. Follow link:https://docs.snowflake.com/en/user-guide/key-pair-auth#generate-the-private-key[this guide^] to generate key pair values. ThoughtSpot supports both encrypted and non-encrypted keys.
+
+. Navigate to the Data workspace and select *Connections* from the left menu. Select the desired {connection} connection that is currently authenticated using a password-based service account.
++
+[.bordered]
+image::snowflake-migrate-edit.png[Open the Snowflake connection view and select the Edit connection button.]
+
+. Select *Edit connection*.
+
+. The *Snowflake connection details* page appears.
++
+[.bordered]
+image::snowflake-migrate-sa.png[Service Account connection details appear.]
+
+. Click *Service Account* and select *Key Pair* from the dropdown.
++
+[.bordered]
+image::snowflake-migrate-kp.png[Select Key Pair and fill out the connection details.]
+
+. Enter the required authentication details:
+
+.. Account name
+.. User (Enter the recently created service account user.)
+.. Private key (Reference the rsa_key.p8 file you created in {connection}. Include the private key delimiters.)
+.. Passphrase (Mandatory if your key is encrypted.)
+.. Role
+.. Warehouse
+.. Database
+
+. Click *Continue*, then click *Save*.
