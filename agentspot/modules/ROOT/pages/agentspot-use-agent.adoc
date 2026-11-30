@@ -1,9 +1,10 @@
 = Using an agent in AgentSpot
-:last_updated: Nov 16, 2026
+:last_updated: Nov 30, 2026
 :linkattrs:
 :experimental:
 :page-aliases:
 :description: Learn how to use an Agent in AgentSpot
+:jira: SCAL-343181
 
 [.lead]
 Learn how to find and start a conversation with an agent, ask effective questions, evaluate answers critically, and manage your connectors, skills, and memory settings.
@@ -65,32 +66,103 @@ from the list.
 
 Your selection is sent as your next message, and the agent picks up right where it left off.
 
+[#share-chat]
 == Share a chat with teammates
 
 You can bring teammates into a conversation with an agent so you can work on it together.
+Everyone in a shared chat sees the same live conversation: new messages and agent answers appear for everyone as they happen.
+Sharing a chat doesn't create a copy, so there is only ever one version of the conversation.
+
+You can share a chat only with people in your organization.
+
+=== Add people to a chat
+
+To share a chat, do the following:
 
 . In the chat, click the *Add* button in the upper-right portion of your chat window.
-. In the *Invite to chat* dialog, use the *Add people, or invite by email…* field to pick teammates. People are added as *Can reply* unless you choose *Can view*. To share the chat with everyone in your organization, click the *Share with everyone at my organization*. toggle.
+. In the *Invite to chat* dialog, use the *Add people, or invite by email…* field to pick teammates, and choose a role for each person:
++
+* *Can reply* (default): the person sees the whole conversation, can send messages, and can ask the agent questions.
+* *Can view*: the person sees the whole conversation as it happens, but can't send messages or add anyone.
++
+If a teammate in your organization isn't in AgentSpot yet, type their email address to invite them.
+When they accept the invitation, they get access to AgentSpot and go straight to the chat.
 . Click *Save changes*. You can also use *Copy chat link* to share the chat's link.
 
+// TODO: verify with engineering — PDM-3731 and SCAL-343181 call the reply role "Can collaborate". Confirm the label in the current UI.
+// TODO: verify with engineering — confirm that invitations to people in the org's domain who aren't AgentSpot users yet (just-in-time invites) shipped in this release.
+
 The first time you add collaborators, AgentSpot explains what changes: everyone you add sees the whole conversation, including earlier messages. Data from your connected accounts is visible to everyone in the chat, and it stays in the chat after someone is removed — don't share sensitive details.
+As the chat owner, you are responsible for what the conversation might expose to the people you add.
+
+Everyone you add to a chat also gets *Can use* access to the chat's agent, so they can open the conversation.
+If their access to the agent is removed later, the chat disappears from their chat list.
+
+Who can add people to a chat depends on their role:
+
+* The chat owner can always add people.
+* People who can reply can add others only if they can also edit the agent.
+If you can use the agent but not edit it, you can reply in the chat but can't add anyone.
+* People who can view can't add anyone.
+
+When someone adds you to a chat:
+
+* The chat appears under *Shared with me*.
+* You receive an email notification that the chat was shared with you, unless your ThoughtSpot notification preferences turn it off.
+* The first time you open it, AgentSpot shows a short introduction to shared chats.
+* When the chat has new activity you haven't seen, it displays a dot to show that it's unread.
+
+// TODO image: capture a shared conversation showing its participants and the unread dot
+
+=== Talk with the agent and your teammates
 
 In a shared chat:
 
-* Everyone in the chat sees every message. *@mention* a person to talk to them; the agent answers everything else.
-* Answers use the connected accounts of the person who asked. Before your first question in someone else's chat, a *Before you ask* notice reminds you that everyone in the chat can read the answers and the tool data behind them.
+* Everyone in the chat sees every message, and each message shows who sent it.
+* To talk to a person, *@mention* them. The agent doesn't answer messages that @mention a person. The agent answers every other message.
+* The agent answers one question at a time. While it's answering, you can still send messages that @mention a person, but a new question for the agent has to wait until the answer finishes.
+* If two people send the agent a question at the same time, the agent answers the one it receives first. The other person sees a message that the agent is already working, and needs to send their question again after the answer finishes.
+* Messages appear in the order they're sent, including messages between people that are sent while the agent is answering.
+* Everyone in the chat can see the agent's reasoning and tool calls, including their inputs and outputs.
 * You can attach files to your messages, and everyone in the chat can see them.
-* You can delete your own messages. In a shared chat, deleting a message removes it for everyone.
-* Chats that others add you to appear under *Shared with me*.
-* People you add to a chat receive an email notification that the chat was shared with them, unless their own ThoughtSpot notification preferences turn it off.
 
-The chat owner can remove people at any time (*Remove from chat*), cancel a pending invitation, or delete the chat for everyone (*Delete for everyone*). If you are a member, you can leave a chat; you no longer see new messages, and the owner can add you back.
+=== Whose access the agent uses
 
-If your administrator allows org links, the owner can also let anyone in the organization with the link read the chat. Only people the owner adds can collaborate.
+* Each answer uses the connected accounts, data access, and credits of the person who asked the question. The answer shows whose access was used.
+* Before your first question in someone else's chat, a *Before you ask* notice reminds you that everyone in the chat can read the answers and the tool data behind them.
+* If you haven't connected a connector the agent needs, a message in the chat asks you to connect it.
+* Personal memory isn't used in shared chats. For details, see <<_using_personal_memory,Using Personal memory>>.
 
+// TODO: verify with engineering — confirm whether the connector message is visible only to the person who needs to connect, or to everyone in the chat with an @mention of that person (SCAL-343181, Q8).
+
+CAUTION: When you ask the agent a question, it can use write tools with your connected accounts, for example to send an email or create a ticket.
+Earlier messages from other people in the chat can influence what the agent does, and AgentSpot doesn't ask for your approval before a write action runs.
+Read the conversation before you ask the agent to take an action, and share chats with agents that use write tools only with people you trust.
+
+=== Manage a shared chat
+
+The chat owner can remove people at any time (*Remove from chat*), cancel a pending invitation, rename the chat, or delete the chat for everyone (*Delete for everyone*).
+Only the owner can do these things.
+
+If you are a member, you can leave a chat; you no longer see new messages, and the owner can add you back.
+
+You can't delete individual messages in a shared chat.
+
+// TODO: verify with engineering — SCAL-343181 moved deleting a message (and the answer it triggered) to Phase 2. If it shipped, document it here instead.
+
+=== Share a chat with your organization
+
+If your administrator allows org links, the chat owner can turn on the *Share with everyone at my organization* switch in the *Invite to chat* dialog.
+Anyone in the organization can then open and read the chat. Only people the owner adds can reply.
+
+* When a chat is shared with the organization, its agent is also shared with the organization, so everyone who can read the chat can open the agent.
 * Chats shared with the organization appear in the agent's chat list for everyone in the organization, so people don't need the link to find them.
-* When a chat is shared with the organization, the agent is also shared with the organization, so everyone who can read the chat can open the agent.
-* People you add to a chat may receive an email notification that the chat was shared with them.
+* People don't receive an email when a chat is shared with the organization.
+* To see a shared chat, you need access to its agent, either your own access or access through the organization. If your own access to the agent is removed but the agent is still shared with the organization, you can still read chats that are shared with the organization.
+
+// TODO: verify with engineering — confirm that org-shared chats appear in the agent's chat list for everyone. An earlier plan in SCAL-343181 kept them out of recipients' lists.
+
+For what shared chats don't support yet, see xref:agentspot-limitations.adoc#shared-chats[Shared chat limitations].
 
 == Ask good questions
 
@@ -142,17 +214,6 @@ Incorrect answers can happen. Run this checklist before assuming the data is bro
 . *Correct it.* Once the agent explanation is clear, switch into “Edit mode” for the agent and discuss with the agent builder to remediate the problem and improve the agent definition accordingly.
 
 Do not act on a number you can't verify against a source.
-
-== Sharing a conversation
-
-When shared chats are enabled for your organization, you can bring other people into a conversation with an agent. Add people to the conversation, or use the general access setting to control who else can open it. The people in a conversation are shown as its participants.
-
-* The first time someone opens a conversation shared with them, AgentSpot shows a short introduction to shared chats.
-* A conversation with new activity you haven't seen yet displays a dot to indicate it is unread.
-* Depending on how the person shared the chat with them, some people may only be able to view a shared conversation, not add messages to it.
-
-// TODO: verify with engineering — confirm availability per environment, the exact labels for adding people and general access, and the view-only vs. participate access levels
-// TODO image: capture a shared conversation showing its participants and the unread dot
 
 == Privacy and trust
 
@@ -304,12 +365,11 @@ When AgentSpot captures a new memory, it prompts you for explicit consent before
 
 When an agent saves something to memory during a chat, it tells you where the memory is saved — your personal memory, a note just for you with that agent, the agent's shared memory, or your organization's memory — so you know where to find it later.
 
-NOTE: In a shared chat, personal memory is not used.
-// TODO: verify with engineering — confirm the exact personal-memory behavior in shared chats (reads, saves, or both)
+NOTE: Personal memory is turned off in shared chats for everyone in the chat, including the chat owner.
+// TODO: verify with engineering — SCAL-343181 says personal memory is off in shared chats. Confirm that this covers both reading from and saving to personal memory.
 
 NOTE: Your administrator can also turn memory off for the whole organization. When memory is off at the organization level, it stays off for every user.
 
 Changes to these settings, or to your organization's memory settings, also apply to chats that are already open, starting with the next message you send.
 
 The Personal memory, Agent Memory, and Org memory pages (for administrators) now display memories grouped by every available topic, so you can browse and manage your full set of memories in one view.
-
