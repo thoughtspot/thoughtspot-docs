@@ -1,24 +1,35 @@
 = Spotter on Liveboards
-:page-last_updated: Nov 22, 2026
+:page-last_updated: Dec 1, 2026
 :author: Mary
 :page-layout: default-cloud-spotter-3
 :linkattrs:
 :experimental:
 :description: New Spotter experience on Liveboards.
-:jira: SCAL-318587, SCAL-318588, SCAL-333707
+:jira: SCAL-318587, SCAL-318588, SCAL-333707, SCAL-338030, SCAL-337481, SCAL-338032
 
 Spotter 3 offers two Liveboard experiences.
 In *Answer overlay (Classic)*, Spotter opens over one chart on a Liveboard.
 In *Liveboard side panel (New)*, Spotter opens beside the whole Liveboard and reads
 its tabs, visualizations, and the filters and date ranges applied to each chart, so that you can ask about what you see without restating your filters.
 
+// SOURCE: SCAL-338030 (Defaults); SCAL-337481 (Defaults / Reset configuration)
 Your administrator chooses the experience.
-New instances and existing instances upgrading to 26.11 are set to *Answer overlay (Classic)* by default. Your administrator can choose to change it to *Liveboard side panel (New)*.
+New instances start on *Liveboard side panel (New)*.
+Existing instances that use Spotter 3 stay on *Answer overlay (Classic)* when they upgrade to 26.11.0.cl.
+Your administrator can change the experience at any time.
 
+////
+NOTE The following content was removed or flagged by the doc assistant.
+Reason: SCAL-338030 and SCAL-337481 state that new clusters default to New (Reset configuration also sets New), and existing Spotter 3 clusters stay on Classic at the 26.11 upgrade. The original text said all instances default to Classic.
+
+Confirm with PM (Mayur Selukar) that the default did not change after the spec. Also confirm which experience a Spotter 1 or Spotter 2 to Spotter 3 upgrade lands on: SCAL-337481 says Classic; the documentation draft on SCAL-338030 says New. Restore the original if Classic is still the default, or delete this block to confirm.
+
+New instances and existing instances upgrading to 26.11 are set to *Answer overlay (Classic)* by default. Your administrator can choose to change it to *Liveboard side panel (New)*.
+////
 
 [NOTE]
 ====
-To enable this feature, contact your administrator.
+To enable this feature, contact your ThoughtSpot Administrator.
 ====
 
 [#spotterx]
@@ -42,32 +53,135 @@ With the Spotter on Liveboards side panel, you can:
 
 == Enable the Liveboard side panel experience
 
+// SOURCE: SCAL-338030; SCAL-337481 ("Org-aware")
+The *Spotter 3 Liveboard experience* setting is Org-aware.
+An administrator can set it for the whole instance from *All Orgs*, or publish it to Orgs so that each Org administrator can choose the experience for their Org.
+For more information, see <<orgs,Spotter experience in Orgs>>.
+
+////
+NOTE: The following content was removed or flagged by the doc assistant.
+Reason: The experience setting is Org-aware (SCAL-338030, SCAL-337481). When it is published to Orgs, Org administrators can change it, so the statement below is no longer accurate.
+Action required: Review before publishing. Restore if still applicable, or delete this block to confirm removal.
+
 Only administrators with access to All Orgs can change the Spotter experience.
+////
 
 To enable *Liveboard side panel (New)*:
 
 . Navigate to *Admin* > *ThoughtSpot AI*.
 . Under *Choose Spotter version*, select *Spotter 3* if it is not already selected.
 . Under *Spotter 3 Liveboard experience*, select *Liveboard side panel (New)*.
-. Under *Choose where your users can access Spotter*, make sure Spotter 3 is enabled.
+. Under *Choose where your users can access Spotter*, make sure *Enable Spotter 3* is set to *Enabled*.
 //. Click *Save*.
 
-The new experience becomes active for all users in the Org immediately.
+// SOURCE: SCAL-337481 ("Classic → New: no confirmation"); SCAL-338030 documentation draft ("Takes effect immediately")
+The new experience becomes active immediately for all users in the instance, or in the Org if the setting was changed at the Org level.
+You are not asked to confirm when you switch from *Answer overlay (Classic)* to *Liveboard side panel (New)*.
 
 [NOTE]
 ====
+// SOURCE: SCAL-337481 ("Value is retained, not reset, when the version leaves Spotter 3"; acceptance criteria)
 The *Spotter 3 Liveboard experience* setting is visible only when *Spotter 3* is selected
 as the Spotter version.
+If you change the Spotter version from Spotter 3 to another version, your experience setting is kept and applies again when you return to Spotter 3.
+Changing the experience does not change the Spotter version, the chat history retention period, or personal memory.
 ====
+
+=== Control where users can access Spotter
+
+// SOURCE: SCAL-338030; SCAL-337481 (Choose where your users can access Spotter)
+In *Liveboard side panel (New)*, the *Choose where your users can access Spotter* section has one setting, *Enable Spotter 3*.
+It replaces the separate homepage and Liveboard settings used in *Answer overlay (Classic)*.
+
+*Enable Spotter 3* controls Spotter on every surface:
+
+* The ThoughtSpot homepage
+* Liveboards
+* Embedded ThoughtSpot
+* The REST API
+* MCP
+* Slack
+* Microsoft Teams
+
+When *Enable Spotter 3* is set to *Disabled*, users cannot use Spotter on any of these surfaces.
+
+// TODO: verify with engineering. SCAL-338030 and its documentation draft say Enable Spotter 3 is Enabled the first time you switch to New and keeps its last value after that. SCAL-337481 (R12) says it resolves to Enabled on every switch to New.
+*Enable Spotter 3* is set to *Enabled* the first time you switch to *Liveboard side panel (New)*.
+After that, it keeps the value you last set.
 
 === What happens to existing settings when you switch
 
-Some Admin settings change when you enable *Liveboard side panel (New)*.
-The table below shows how each setting behaves before and after the switch.
+// SOURCE: SCAL-337481 (Spotter 3 capabilities; R11); SCAL-338030 documentation draft (capabilities table)
+Some Admin settings change when you switch to *Liveboard side panel (New)*.
+The *Spotter 3 capabilities* section shows only the settings that apply to the current experience.
+In *Liveboard side panel (New)*, some capabilities are managed by the experience.
+These capabilities are on, and you cannot configure them separately.
 
 [cols="2,2,2",options="header"]
 |===
 |Setting |Answer overlay (Classic) |Liveboard side panel (New)
+
+|Spotter on homepage
+|Configurable
+|Not shown. Access is controlled by *Enable Spotter 3*.
+
+|Spotter on Liveboards
+|Configurable
+|Not shown. Access is controlled by *Enable Spotter 3*.
+
+|Enable Spotter 3
+|Not shown
+|Configurable. Enabled by default.
+
+|Auto-mode
+|Configurable
+|On, managed by the experience
+
+|Connectors/MCP
+|Configurable
+|On, managed by the experience
+
+|Chat history
+|Configurable
+|On, managed by the experience
+
+|Search on chat history
+|Configurable. Off by default.
+|Not shown
+
+|Share chat
+|Configurable
+|On, managed by the experience
+
+|Memory from Liveboards and chats
+|Configurable
+|On, managed by the experience
+
+|Spotter Analyst
+|Configurable
+|On, managed by the experience
+
+|Starter prompts
+|Configurable
+|On, managed by the experience
+
+|Chat history retention period
+|Configurable
+|Configurable
+
+|Personal memory
+|Configurable
+|Configurable
+
+|Custom instructions
+|Supported
+|Supported, behavior unchanged
+|===
+
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: Replaced by the table above, which follows the capability list in SCAL-337481 and the documentation draft on SCAL-338030. "As we hide this from the Admin UI" was internal wording; the homepage and Liveboard settings are turned off internally while New is active (R11). Chat history and Memory from Liveboards and chats are managed by the experience in New, not configurable. Custom instructions is not in the spec capability list and was kept as is.
+Action required: Review before publishing. Check the row labels against the Admin UI. Delete this block to confirm.
 
 |Spotter on homepage
 |Configurable on/off
@@ -76,10 +190,6 @@ The table below shows how each setting behaves before and after the switch.
 |Spotter on Liveboards
 |Configurable on/off
 |Always on; the Liveboard toggle is unavailable as we hide this from the Admin UI
-
-//|Spotter on Search Answers
-//|Configurable on/off
-//|Always on; the toggle is inactive
 
 |Chat history
 |On or off
@@ -92,11 +202,12 @@ The table below shows how each setting behaves before and after the switch.
 |Memory
 |Supported
 |Supported — behavior unchanged
-|===
+////
 
-NOTE: Toggles (homepage, Liveboards,) are suspended while
-Liveboard side panel (New) is active.
-If you switch back to Answer overlay (Classic), your previous toggle settings are restored.
+// SOURCE: SCAL-337481 ("On the way back, Homepage/Liveboard keep their last override, else Enabled")
+NOTE: While *Liveboard side panel (New)* is active, the homepage and Liveboard settings are turned off.
+If you switch back to *Answer overlay (Classic)*, they return to the values you last set.
+If you never changed them, they are set to *Enabled*.
 
 == Switching back to Answer overlay (Classic)
 
@@ -104,29 +215,63 @@ You can switch back at any time.
 
 . Navigate to *Admin* > *ThoughtSpot AI*.
 . Under *Spotter 3 Liveboard experience*, select *Answer overlay (Classic)*.
+. When prompted, confirm the change.
 
+// SOURCE: SCAL-337481 ("New → Classic: confirmation modal"); SCAL-338030 documentation draft (Switching from New to Classic)
+After you switch back:
+
+* Capabilities that were managed by the new experience return to the values they had in *Answer overlay (Classic)*.
+Review the *Spotter 3 capabilities* section after you switch.
+* The homepage and Liveboard settings replace *Enable Spotter 3* under *Choose where your users can access Spotter*.
 
 [IMPORTANT]
 ====
 Before you switch back, note the following:
 
-* *Chat history* — conversations started in *Liveboard side panel (New)* are not visible
+// SOURCE: SCAL-338030 documentation draft ("Chats from the New experience are not available in the Classic experience")
+* *Chat history*: conversations started in *Liveboard side panel (New)* are not visible
 in *Answer overlay (Classic)*.
+// TODO: verify with engineering. The spec does not state that New chats are retained and become accessible again after re-enabling New.
 They are not deleted; they become accessible again if you re-enable the new experience.
 //* *Shared links* — links to Spotter conversations shared while in the new experience stop working after you switch back.
 ====
+
+[#orgs]
+== Spotter experience in Orgs
+
+// SOURCE: SCAL-338030 (Org-aware flags); SCAL-337481 (Org-aware flags); SCAL-338030 documentation draft (Orgs)
+The *Spotter 3 Liveboard experience* and *Enable Spotter 3* settings are Org-aware.
+
+* If the instance is set to *Liveboard side panel (New)* and the experience setting is not published to Orgs, Org administrators see the *Liveboard side panel (New)* settings, with no Org-level override.
+* While the instance is set to *Liveboard side panel (New)*, capabilities that apply only to *Answer overlay (Classic)* do not appear in the Org-level *ThoughtSpot AI* settings or on the Org-level *Feature Management* page, even if they were published to Orgs.
+* To let Org administrators choose the experience for their Org, publish the *Spotter 3 Liveboard experience* setting to Orgs.
+
+== Spotter on Liveboards in embedded ThoughtSpot
+
+// SOURCE: thoughtspot/developer-docs modules/ROOT/pages/embed-new-spotter.adoc; whats-new.adoc; SCAL-337481 (Enable Spotter 3 gates embed)
+Developers can turn on the new Spotter experience, including Spotter on Liveboards, in embedded ThoughtSpot.
+The new experience is opt-in for embedded apps; existing embeds do not change until a developer turns it on.
+*Enable Spotter 3* must be set to *Enabled* for Spotter to work in embedded ThoughtSpot.
+// TODO: verify the developer documentation URL and page title.
+For more information, see link:https://developers.thoughtspot.com/docs/embed-new-spotter[Embed the new Spotter experience^].
 
 == What is not yet available in the new experience
 
 The following capabilities are available in *Answer overlay (Classic)* but are not yet
 available in *Liveboard side panel (New)*.
 
+////
+NOTE TO WRITER: Two rows in the table below were flagged by the doc assistant.
+1. "Spotter in embedded ThoughtSpot" is commented out. developer-docs (embed-new-spotter.adoc, whats-new.adoc) documents the new Spotter experience in embeds through spotterExperienceVersion SPOTTER_2026_11. See the new "Spotter on Liveboards in embedded ThoughtSpot" section. Restore the row if embed support for the Liveboard side panel specifically is not available.
+2. "Share a Spotter conversation" conflicts with the spec: SCAL-337481 and the SCAL-338030 documentation draft list Share chat as "managed by the experience" (on) in New. Confirm with engineering which is correct, then update either this row or the settings table.
+////
+
 [cols="1,2",options="header"]
 |===
 |Capability |Detail
 
-|Spotter in embedded ThoughtSpot
-|Spotter 3 Liveboard side panel is not available in embedded ThoughtSpot in this release.
+//|Spotter in embedded ThoughtSpot
+//|Spotter 3 Liveboard side panel is not available in embedded ThoughtSpot in this release.
 
 |Drill down from Spotter
 |Drill down into a chart from within a Spotter conversation is not available.
@@ -166,6 +311,7 @@ Before you switch, communicate the following to your users:
 * *Some features are not yet available* (see the previous section).
 Users who rely on drill down, AI Highlights, or SpotIQ from Spotter should be made aware
 before the switch.
+// TODO: verify with engineering. Confirm whether shared links from Classic conversations stop working immediately after the switch, or after a grace period.
 * *Shared links from Classic conversations stop working* after the switch.
 
 == Frequently asked questions
@@ -178,15 +324,36 @@ If you switch back to Classic, they become accessible again.
 
 *Can users switch the experience themselves?*
 
-No. The experience is set by an administrator and applies to all users in the Org or cluster depending on where the flag was enabled. This is an Org aware flag.
+// SOURCE: SCAL-338030 (Org-aware)
+No. An administrator sets the experience.
+It applies to all users in the instance, or to all users in an Org if the setting is published to Orgs and the Org administrator changes it.
 
 *Can I enable the new experience for some users and not others?*
 
-No. The setting is Org-wide.
-All users in the Org move to the same experience when an administrator switches.
+No. You cannot set the experience for individual users or groups.
+If the setting is published to Orgs, each Org can use a different experience.
+All users in an Org use the same experience.
+
+*Do Spotter REST API calls work in the new experience?*
+
+// SOURCE: SCAL-338030 documentation draft (REST API)
+Yes. Spotter 3 REST API calls keep working in *Liveboard side panel (New)*.
+Chats created through the REST API do not appear in the Spotter UI in the new experience, because the two experiences store chats separately.
 
 *Does the new experience affect row-level security?*
 
 No. Row-level security is enforced in the same way as Classic.
 Spotter reads only the data the signed-in user has access to.
 
+////
+NOTE TO WRITER: The following FAQ answers were replaced by the doc assistant.
+Reason: The experience setting is Org-aware (SCAL-338030, SCAL-337481). The original answers called it a "flag", which customer-facing docs must not do, and the "Org-wide" answer did not cover publishing to Orgs.
+Action required: Review before publishing. Delete this block to confirm.
+
+*Can users switch the experience themselves?*
+No. The experience is set by an administrator and applies to all users in the Org or cluster depending on where the flag was enabled. This is an Org aware flag.
+
+*Can I enable the new experience for some users and not others?*
+No. The setting is Org-wide.
+All users in the Org move to the same experience when an administrator switches.
+////
