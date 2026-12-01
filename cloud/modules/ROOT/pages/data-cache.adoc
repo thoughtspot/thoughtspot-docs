@@ -1,10 +1,12 @@
-= Data Cache
+= Data Cache [earlyAccess eaBackground]#GA with progressive rollout#
+// TODO: verify badge role/class for thoughtspot-docs; eaBackground is the Early Access style in developer-docs templates.
+// SOURCE: SCAL-355212 (change 1)
 :experimental:
-:page-last_updated: Nov 4, 2026
+:page-last_updated: Nov 30, 2026
 :author: Mary
 :linkattrs:
 :description: Data cache
-:jira: SCAL-316578
+:jira: SCAL-316578, SCAL-355212
 
 Data Cache copies frequently queried data from your cloud data warehouse (CDW) into
 ThoughtSpot-managed storage, so eligible queries are served from the cache instead of
@@ -42,9 +44,11 @@ cache, and View history shows when each refresh ran.
 Before you can enable caching on a Model, the following must be true:
 
 * Data Cache is enabled for your cluster. Contact {support-url} to enable it.
-* The Model is built on a Snowflake or Databricks connection. More sources are being
-progressively added.
-* The connection uses a service account (non-OAuth, non-parameterized).
+// SOURCE: SCAL-355212 (change 2)
+* The Model is built on a Snowflake connection.
+// SOURCE: SCAL-355212 (change 3)
+* The connection uses a service account, key pair, or personal access token (PAT).
+OAuth and parameterized connections aren't supported.
 * The Model does not use a custom calendar.
 * You have edit access to the Model. Users without edit access can open the *Caching*
 tab and view the cache settings, but cannot change them.
@@ -82,7 +86,8 @@ fact table with a 13-month window and full-copy smaller dimension tables.
 
 . Under *Refresh schedule*, choose how often ThoughtSpot refreshes the cache:
 +
-** *Frequency*: Hourly, Daily, Weekly, or Monthly.
+// SOURCE: SCAL-355212 (change 4)
+** *Frequency*: Daily, Weekly, or Monthly.
 ** *Time and timezone*: Set the time the refresh runs.
 +
 You can also trigger a manual refresh at any time.
@@ -197,10 +202,11 @@ same way.
 cached data or credentials are shared across Orgs.
 * *Encryption* — Cached data is encrypted at rest. Credentials for accessing the
 cache are encrypted and stored per Org.
-* *Opt-in* — Caching is a double opt-in: your cluster administrator must enable Data
-Cache for the cluster, and a data model editor must enable it for each individual
-Model. When you enable caching on a Model, ThoughtSpot reminds you that the Model's
-data is copied out of your CDW into ThoughtSpot-managed storage.
+// SOURCE: SCAL-355212 (change 5)
+* *Opt-in* — Caching is a double opt-in: ThoughtSpot must enable Data Cache for the
+cluster, and a data model editor must enable it for each individual Model. When you
+enable caching on a Model, ThoughtSpot reminds you that the Model's data is copied
+out of your CDW into ThoughtSpot-managed storage.
 
 == Current limitations
 
@@ -215,9 +221,10 @@ result is the same either way.
 |Data sources
 |Data Cache supports Snowflake connections only. More sources are being added.
 
+// SOURCE: SCAL-355212 (change 6)
 |Authentication
 |OAuth and parameterized connections aren't supported. The connection must use a
-service account or key pair authentication. PrivateLink isn't supported yet.
+service account, key pair, or PAT. PrivateLink isn't supported yet.
 
 |On-premise clusters
 |Data Cache is available on SaaS clusters only.
@@ -238,25 +245,30 @@ warehouse.
 parameter that is defined on the Model but not used is fine, and so are system
 variables such as ts_username.
 
+// SOURCE: SCAL-355212 (change 9)
 |Row-level security
-|Models whose RLS rules reference another table, or use a formula or a join, can't be
-cached.
+|Models whose RLS rules reference a table outside the Model, or use a formula or a
+join, can't be cached. RLS rules that reference a table inside the Model work with
+caching.
 
+// SOURCE: SCAL-355212 (change 11)
 |Published Models
 |Models published to other Orgs can't be cached. To publish a cached Model, turn
-caching off first.
+caching off first. A Model can be cached or published, not both.
 
 |Time window
 |If a table is cached for a time window, queries for dates outside that window run on
 your warehouse.
 
+// SOURCE: SCAL-355212 (change 8)
 |System queries
-|System models don't use the cache. They run on your warehouse.
+|System queries don't use the cache. They run on your warehouse.
 
+// SOURCE: SCAL-355212 (change 7)
 |Refresh
 |Refresh schedules are daily, weekly, or monthly. Each refresh reloads the Model, or
-the time window you set for a table. Model changes, such as new or unhidden columns,
-appear in the cache at the next refresh.
+the time window you set for a table. If you edit a Model's cache settings, the cached
+data reflects the change at the next refresh.
 
 |Storage
 |A full Model cache copies all tables and all columns entirely, so a practical size
@@ -321,4 +333,9 @@ from live.
 |`edit_distance()`
 |Not supported on cached Models yet.
 |Use a live Model for answers that need it.
+
+// SOURCE: SCAL-355212 (change 10)
+|Median and percentile
+|Not supported on cached Models yet.
+|Use a live Model for answers that need them.
 |===
