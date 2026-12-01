@@ -1,13 +1,24 @@
 = Enabling Spotter
 :author: Naomi
-:page-last_updated: Oct 15, 2026
+:page-last_updated: Dec 1, 2026
 :experimental:
 :linkattrs:
 :description: Learn how to enable AI features in ThoughtSpot.
-:jira: SCAL-211072, SCAL-215955, SCAL-256741, SCAL-264258, SCAL-271624, SCAL-239700, SCAL-287506, SCAL-280966, SCAL-294274, SCAL-306618, SCAL-331175, SCAL-316419
+:jira: SCAL-211072, SCAL-215955, SCAL-256741, SCAL-264258, SCAL-271624, SCAL-239700, SCAL-287506, SCAL-280966, SCAL-294274, SCAL-306618, SCAL-331175, SCAL-316419, SCAL-333540, SCAL-338032
 
+
+// SOURCE: Spotter Enabled on New Data Models – Docs Update (Edit 2); SCAL-333540
+To make Spotter and other AI features available to users in your organization, enable AI features from the Admin portal and give Spotter privileges to the users or groups who need them.
+Spotter is enabled by default on every new Model.
+For more information, see <<spotter-new-models,Spotter on new Models>>.
+
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: From 26.11.0.cl, Spotter is enabled by default on new Models (SCAL-333540; Mayur Selukar, #rnd-agent-docs, Nov 27, 2026). Admins no longer need to enable each Model.
+Action required: Delete this block to confirm removal.
 
 To enable Spotter search and other AI features for users in your organization, you must first enable AI features from the Admin portal, add Spotter privileges to the specific users or groups, and enable Spotter on your desired Model(s).
+////
 
 
 == Turn on AI features for your instance
@@ -26,20 +37,20 @@ To turn on AI features for your instance, follow these steps:
 
 
 . From the *Spotter version* section, you can choose:
-* *Spotter 3* - The latest version of Spotter. Includes two Liveboard experiences:
+* *Spotter 3*: The latest version of Spotter. Includes two Liveboard experiences:
 *Answer overlay (Classic)* and *Liveboard side panel (New)*.
 * *Spotter Agent (Spotter 2)*
 * *Spotter Classic (Spotter 1)* or *Sage / Ask Sage (Deprecated)*.
 
 . From the *Choose Spotter 3 Liveboard experience* section, select one of the following:
 +
-** *Answer overlay (Classic)* — Spotter opens over one chart on a Liveboard.
-** *Liveboard side panel (New)* — Spotter opens beside the whole Liveboard and can read
+** *Answer overlay (Classic)*: Spotter opens over one chart on a Liveboard.
+** *Liveboard side panel (New)*: Spotter opens beside the whole Liveboard and can read
 its tabs, charts, and applied filters.
 +
 This section appears only when *Spotter 3* is selected as the version.
 For details on the differences between experiences, see
-xref:spotter-liveboard-experience.adoc[Spotter 3 Liveboard side panel (New experience)].
+xref:spotter-liveboard-experience.adoc[Spotter on Liveboards].
 
 . From the *Choose where your users can access Spotter* section, enable or disable Spotter
 on the homepage, Liveboards, and Search Answers.
@@ -106,8 +117,13 @@ image::llm-config-options.png[LLM configuration page]
 Custom Requirements: For organizations with strict, non-negotiable compliance and governance requirements, connecting to your own private LLM endpoints (BYOLLM) remains fully supported. Please contact {support-url} to configure a custom key.
 ====
 
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: The Data Models section no longer exists in Admin > ThoughtSpot AI from 26.11.0.cl (confirmed by Mayur Selukar, PM, #rnd-agent-docs, Nov 27, 2026). Spotter is enabled by default on new Models, and changing the default requires ThoughtSpot Support. See "Spotter on new Models".
+Action required: Delete this block to confirm removal.
 
 . From the *Data Models* section, you can disable AI search on all data models. To enable AI on a data model, you need to access the individual Model from the Data workspace and turn it on.
+////
 
 
 . From the *User privileges* section, you can click to be directed to Users and Groups in order to assign privileges.
@@ -149,15 +165,44 @@ Spotter requires only the *Can use Spotter* privilege. Downloading data and some
 [#privilege]
 NOTE: If RBAC is enabled on your instance, the Spotter role may be titled *can preview thoughtspot sage*. We recommend creating a new role titled *Can use Spotter*, mapping it to the `can use Spotter` privilege under Application Control, and using this new role for granting access to Spotter AI capabilities. The *can preview thoughtspot sage* role will be removed in future releases.
 
-=== Enable Spotter for a Liveboard
+[#spotter-new-models]
+=== Spotter on new Models
 
-In order for users to access Spotter on a Liveboard visualization, the underlying data source must be enabled for Spotter. To enable a Model for Spotter, follow these steps:
+// SOURCE: Spotter Enabled on New Data Models – Docs Update (Edit 1 and Edit 2); SCAL-333540; SCAL-335866 comment, Sep 15, 2026
+Starting with 26.11.0.cl, Spotter is enabled by default on every new Model.
+This applies to all instances, including existing instances that upgrade to 26.11.0.cl.
+Spotter is enabled on a new Model only if Spotter is enabled for your instance or Org.
+
+Models created before 26.11.0.cl keep the setting they had, whether Spotter is on or off.
+The default applies only when a Model is created, so it does not change existing Models.
+
+You can turn Spotter off on any individual Model at any time.
+To change the default for your instance, contact ThoughtSpot Support.
+
+[#enable-spotter-model]
+=== Enable Spotter on a Model
+
+For users to access Spotter on a Model, or on a Liveboard visualization built on that Model, Spotter must be enabled on the Model.
+To enable Spotter on a Model created before 26.11.0.cl, or on a Model where Spotter was turned off, follow these steps:
 
 . Navigate to the Data workspace, either by selecting *Data* in the top menu bar or by selecting *Data workspace* from the app switcher icon.
 . Select the Model from the list in the Data workspace.
 . Click the *More* icon image:icon-more-10px.png[more menu icon] in the upper right corner and select *Enable Spotter*.
 +
 NOTE: If Spotter is disabled on a certain Model, users will still see the Spotter icon on visualizations built on any dependent Liveboard. Clicking *Spotter* will result in an error message prompting users to ask an admin to turn on AI features for the data source. If none of the data models making up a Liveboard are enabled for Spotter, users will see the xref:answer-explorer.adoc[Answer Explorer] option rather than the Spotter icon.
+
+// TODO: verify with engineering. Confirm the menu label for turning off Spotter on a Model.
+To turn off Spotter on a Model, open the Model from the Data workspace, click the *More* icon image:icon-more-10px.png[more menu icon], and select *Disable Spotter*.
+
+////
+NOTE TO WRITER: The heading and intro below were replaced by the doc assistant.
+Reason: Spotter is enabled by default on new Models (SCAL-333540). The section covers enabling Spotter on Models, not Liveboards. Check other pages for xrefs to the old heading before publishing.
+Action required: Delete this block to confirm.
+
+=== Enable Spotter for a Liveboard
+
+In order for users to access Spotter on a Liveboard visualization, the underlying data source must be enabled for Spotter. To enable a Model for Spotter, follow these steps:
+////
 
 == Spotter 3 Liveboard experiences
 
@@ -195,7 +240,7 @@ They are not deleted, they become accessible again if you re-enable the new expe
 ====
 
 For full details on capabilities and what is not yet available in the new experience, see
-xref:spotter-liveboard-experience.adoc[Spotter 3 Liveboard side panel (New experience)].
+xref:spotter-liveboard-experience.adoc[Spotter on Liveboards].
 
 
 
@@ -204,6 +249,8 @@ xref:spotter-liveboard-experience.adoc[Spotter 3 Liveboard side panel (New exper
 Spotter respects all existing security measures, including row-level security and column-level security.
 
 To access Spotter on a Model, three tiers of permissions are required. Spotter must be enabled for your instance, the Model must have Spotter enabled, and you must have Spotter user privileges.
+// SOURCE: SCAL-333540
+Spotter is enabled by default on Models created in 26.11.0.cl and later.
 
 Users without proper privileges see a pop-up message indicating "Spotter is not enabled for you."
 
