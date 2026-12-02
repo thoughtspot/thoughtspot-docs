@@ -1,11 +1,11 @@
 = Spotter on Liveboards
-:page-last_updated: Dec 1, 2026
+:page-last_updated: Dec 2, 2026
 :author: Mary
 :page-layout: default-cloud-spotter-3
 :linkattrs:
 :experimental:
 :description: New Spotter experience on Liveboards.
-:jira: SCAL-318587, SCAL-318588, SCAL-333707, SCAL-338030, SCAL-337481, SCAL-338032
+:jira: SCAL-318587, SCAL-318588, SCAL-333707, SCAL-338030, SCAL-337481, SCAL-338032, SCAL-350180, SCAL-353325
 
 Spotter 3 offers two Liveboard experiences.
 In *Answer overlay (Classic)*, Spotter opens over one chart on a Liveboard.
@@ -39,6 +39,12 @@ When you open Spotter from a Liveboard in the new experience, Spotter reads the
 Liveboard you have open, its tabs, charts, and the filters and date ranges applied
 to each visualization, and uses that as the starting point for the conversation.
 
+// SOURCE: SCAL-350180; SCAL-353325
+#By default, the Spotter side panel opens automatically when a Liveboard loads.#
+#Your administrator can change this so that the panel starts collapsed.#
+#After you open or close the panel yourself, ThoughtSpot remembers your choice.#
+#For more information, see <<remember-panel-state>>.#
+
 With the Spotter on Liveboards side panel, you can:
 
 * Ask questions about the data on your Liveboard without retyping your filters.
@@ -49,7 +55,22 @@ With the Spotter on Liveboards side panel, you can:
 * Search your saved Spotter chats to find a past analysis and continue it. For more information, see xref:spotter-chat-search.adoc[Search your Spotter chats].
 //* Pin insights from the conversation to a Liveboard.
 
+[#remember-panel-state]
+=== #Open and close the Spotter panel#
 
+// SOURCE: SCAL-353325 (PR "Remember the Spotter on Liveboard panel open state per user"); SCAL-350180
+// TODO: verify with engineering (Mayank Dohare / Dilip Pitchika). Confirm the exact label or icon of the Liveboard header control that opens and closes the panel.
+#When you open a Liveboard, the Spotter side panel is either open or collapsed.#
+#To open a collapsed panel, click *Spotter* in the Liveboard header.#
+#To collapse the panel, close it from the panel header.#
+
+#ThoughtSpot remembers whether you last left the Spotter panel open or closed, and applies your choice to every Liveboard you open after that.#
+#Your choice takes precedence over the default that your administrator sets with *Open Spotter on Liveboard by default*.#
+#Until you open or close the panel yourself, the administrator's default applies.#
+
+// TODO: verify with engineering. Confirm whether the stored choice is per user account (for example, two users sharing one browser) and whether it applies in embedded ThoughtSpot, where the Visual Embed SDK openSpotterOnLiveboardByDefault property can also set the default.
+#Your choice is saved in your web browser.#
+#It does not carry over to other browsers or devices, and it resets if you clear your browser data.#
 
 == Enable the Liveboard side panel experience
 
@@ -109,6 +130,35 @@ When *Enable Spotter 3* is set to *Disabled*, users cannot use Spotter on any of
 *Enable Spotter 3* is set to *Enabled* the first time you switch to *Liveboard side panel (New)*.
 After that, it keeps the value you last set.
 
+[#spotter-open-by-default]
+=== #Choose whether Spotter opens automatically on Liveboards#
+
+// SOURCE: SCAL-350180; SCAL-353325 (user choice takes precedence)
+#When *Liveboard side panel (New)* is active, the Spotter side panel opens automatically when a user opens a Liveboard.#
+#If you prefer users to see the Liveboard first and open Spotter only when they need it, you can set the panel to start collapsed.#
+
+#To change this setting:#
+
+. #Navigate to *Admin* > *ThoughtSpot AI*.#
+. #In the *Configure user experience* section, click *Edit*.#
+. #Set *Open Spotter on Liveboard by default* to one of the following:#
+** #*Enabled* (default): the Spotter side panel opens when a Liveboard loads.#
+** #*Disabled*: the Spotter side panel is collapsed when a Liveboard loads, on all Liveboards. Users can open the panel from the Liveboard header.#
+. #Click *Save*.#
+
+#This setting is the default for users who have not yet opened or closed the Spotter panel themselves.#
+#After a user opens or closes the panel, ThoughtSpot remembers that user's choice in their browser, and the user's choice takes precedence over this setting.#
+#For more information, see <<remember-panel-state>>.#
+
+// TODO: verify with engineering (Ratheesh Kumar K / Dilip Pitchika). Confirm whether Org administrators can change this setting for their own Org, or only administrators with access to All Orgs.
+#This setting is Org-aware.#
+#A value set for an individual Org overrides the value set for *All Orgs*.#
+
+[NOTE]
+====
+#The *Open Spotter on Liveboard by default* setting is visible only when *Spotter 3* is the Spotter version and *Liveboard side panel (New)* is selected as the *Spotter 3 Liveboard experience*.#
+====
+
 === What happens to existing settings when you switch
 
 // SOURCE: SCAL-337481 (Spotter 3 capabilities; R11); SCAL-338030 documentation draft (capabilities table)
@@ -132,6 +182,10 @@ These capabilities are on, and you cannot configure them separately.
 |Enable Spotter 3
 |Not shown
 |Configurable. Enabled by default.
+
+|#Open Spotter on Liveboard by default#
+|#Not shown#
+|#Configurable. Enabled by default. See <<spotter-open-by-default>>.#
 
 |Auto-mode
 |Configurable
@@ -245,6 +299,8 @@ The *Spotter 3 Liveboard experience* and *Enable Spotter 3* settings are Org-awa
 * If the instance is set to *Liveboard side panel (New)* and the experience setting is not published to Orgs, Org administrators see the *Liveboard side panel (New)* settings, with no Org-level override.
 * While the instance is set to *Liveboard side panel (New)*, capabilities that apply only to *Answer overlay (Classic)* do not appear in the Org-level *ThoughtSpot AI* settings or on the Org-level *Feature Management* page, even if they were published to Orgs.
 * To let Org administrators choose the experience for their Org, publish the *Spotter 3 Liveboard experience* setting to Orgs.
+// SOURCE: SCAL-350180 ("The flag should be org aware")
+* #*Open Spotter on Liveboard by default* is also Org-aware. If it is not set for an Org, the Org uses the value set in *All Orgs*.#
 
 == Spotter on Liveboards in embedded ThoughtSpot
 
@@ -252,6 +308,8 @@ The *Spotter 3 Liveboard experience* and *Enable Spotter 3* settings are Org-awa
 Developers can turn on the new Spotter experience, including Spotter on Liveboards, in embedded ThoughtSpot.
 The new experience is opt-in for embedded apps; existing embeds do not change until a developer turns it on.
 *Enable Spotter 3* must be set to *Enabled* for Spotter to work in embedded ThoughtSpot.
+// SOURCE: SCAL-350180 (scaligent PR #75101)
+#In embedded ThoughtSpot, the Visual Embed SDK `spotterChatConfig.openSpotterOnLiveboardByDefault` property overrides the *Open Spotter on Liveboard by default* setting.#
 // TODO: verify the developer documentation URL and page title.
 For more information, see link:https://developers.thoughtspot.com/docs/embed-new-spotter[Embed the new Spotter experience^].
 
@@ -306,6 +364,8 @@ When you enable *Liveboard side panel (New)*, some things users are familiar wit
 Before you switch, communicate the following to your users:
 
 * *Spotter opens in a side panel*, not as an overlay on a single chart.
+#By default, the panel opens automatically when a Liveboard loads, unless you disable *Open Spotter on Liveboard by default*.#
+#Each user's own choice to open or close the panel is remembered and takes precedence over this default.#
 //* *Chat history from Classic is not visible* in the new experience.
 //Existing conversations are not deleted, but they cannot be opened while New is active.
 * *Some features are not yet available* (see the previous section).
@@ -333,6 +393,21 @@ It applies to all users in the instance, or to all users in an Org if the settin
 No. You cannot set the experience for individual users or groups.
 If the setting is published to Orgs, each Org can use a different experience.
 All users in an Org use the same experience.
+
+#*Can I keep the Spotter panel closed when a Liveboard opens?*#
+
+// SOURCE: SCAL-350180; SCAL-353325
+#Yes. Disable *Open Spotter on Liveboard by default* under *Admin* > *ThoughtSpot AI* > *Configure user experience*.#
+#The Spotter side panel is then collapsed when a Liveboard loads, and users can open it from the Liveboard header when they need it.#
+#Users who have already opened or closed the panel keep their own choice.#
+#See <<spotter-open-by-default>>.#
+
+#*Why does the Spotter panel stay open, or stay closed, when I open a Liveboard?*#
+
+#ThoughtSpot remembers whether you last left the Spotter panel open or closed, and applies that choice to every Liveboard.#
+#To change it, open or close the panel; your new choice applies the next time you open a Liveboard.#
+#Your choice is saved in your browser, so it can differ on another browser or device.#
+#See <<remember-panel-state>>.#
 
 *Do Spotter REST API calls work in the new experience?*
 
