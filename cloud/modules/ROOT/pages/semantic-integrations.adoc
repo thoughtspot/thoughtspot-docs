@@ -1,0 +1,94 @@
+= Semantic integrations
+:page-last_updated: Dec 2, 2026
+:linkattrs:
+:experimental:
+:author: Naomi
+:description:
+:jira: SCAL-354410
+
+The general principle of the Semantic Integrations is that where the property is defined in the underlying platform, then it will be treated as the master and over-write ThoughtSpot properties. Properties that are unique to ThoughtSpot are retained during a re-synchronization.
+
+You can create semantic integrations through the Data Workspace for xref:snowflake-semantic-integration.adoc[Snowflake] and xref:databricks-metric-views.adoc[Databricks] connections. You can also separately xref:dbt-integration.adoc[sync with dbt] for Amazon Redshift, Databricks, Google BigQuery, Snowflake, and Teradata connections.
+
+
+== Sync property rules
+
+[options="header"]
+|===
+| ThoughtSpot Property | Object Sync | External Semantic Query
+
+//| Aggregate property: non aggregate numerical columns | ?? | ??
+
+| Aggregate property: aggregates | This results in a formula, the aggregate property is a no-op on the formula. | The aggregate is set to AGGREGATE.
+
+| Column AI Context | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+
+//| Model-level instructions | ?? | ??
+
+| Column’s name | Updated as part of resync to platform definition. Note that this will update both the table and model in ThoughtSpot. | Same behaviour as Object Sync.
+
+| Column’s description synonyms | ThoughtSpot is kept when the platform does not define this property. | Same behaviour as Object Sync.
+
+| Custom Calendar property defined | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+
+| Column Type (Attribute/Measure) | Updated as part of resync to platform definition. | Same behaviour as Object Sync.
+
+| ThoughtSpot properties such as: currency type, index settings, format pattern, default date grain, attribution | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+
+| TML Properties such as: Column Groups, date constraints | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+
+| Model description is updated in ThoughtSpot. | Updated as part of resync to platform definition. | Same behaviour as Object Sync.
+
+| Model Properties such as: progressive joins, filters, disable RLS. | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+
+| Formula is added in ThoughtSpot with a FORMULA_ID that does not exist in the semantic platform.
+  Note the FORMULA_ID is defined in the formula section of the Model. | Formula is retained.
+ | Same behaviour as Object Sync.
+
+| Formula is added in ThoughtSpot with a FORMULA_ID that does exist in the semantic platform.
+
+Note the FORMULA_ID is defined in the formula section of the Model. | Formula definition is replaced with resync. | The model is updated to reflect the semantic platform. That is, Metric as Aggregate.
+
+| Join cardinality changed. That is, Many-to-One to One-to-One | ThoughtSpot definition is kept. | N/A
+
+| Join type changed. That is, Left Outer to Inner.
+| ThoughtSpot definition is kept.
+| N/A
+
+| Join condition changed, that is, different fields.
+| Join updated with resync.
+| N/A
+
+| Model renamed | Name replaced with resync. | ThoughtSpot name kept.
+
+| Model parameters added. | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+
+| Row Level Security Rule | ThoughtSpot definition is kept. | Same behaviour as Object Sync.
+|===
+
+== Sync pathway limitations
+
+[options="header"]
+|===
+| Property | Object Sync | External Semantic Query
+
+| Not supported data types. That is, Array, Map, Variant, Binary, Timestamp_NTZ, Geography, Time
+| Created as a varchar and ThoughtSpot will query this as a varchar.
+| Created as a varchar and ThoughtSpot will query this as a varchar.
+
+| Semantic layer dynamic dimensions such as current_user or getvariable
+| Sync not supported with error code.
+| Dimension column sync.
+
+| Dimension created from json extract. That is, v:region::string
+| Sync not supported with error code.
+| Dimension column sync.
+
+//| Role playing joins. That is, two rows between orders and customers (bill-to and ship-to) | Aliased table? | Model sync.
+
+| Remove column from underlying platform.
+| The column is removed from the Model if no dependency exists. Planned to support removal with dependencies. The column is NOT removed from the ThoughtSpot Table.
+| Same behaviour as Object Sync.
+
+//| Joins/relationships are removed from the underlying platform. | The re-sync returns an error as ThoughtSpot requires Model joins. | ??
+|===
