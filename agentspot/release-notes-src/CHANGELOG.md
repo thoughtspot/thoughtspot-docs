@@ -1,5 +1,72 @@
 # AgentSpot Changelog
 
+## 2026-11-25 — 28ceeff068e7..08ea930ee4c8
+
+### Product changes
+
+- Add Claude 5.5 routing profiles and correct Sonnet cache-read pricing (SCAL-354276) · `08ea930ee4c8` · SCAL-354276 · [#5058](https://github.com/thoughtspot/agentspot/pull/5058)
+- Let existing invitees sign in from activation (SCAL-354587) · `06e94d3a478e` · SCAL-354587, SCAL-354384 · [#5108](https://github.com/thoughtspot/agentspot/pull/5108)
+- Align ThoughtSpot activation with hosted auth UX (SCAL-354384) · `b40f8782f3ec` · SCAL-354384 · [#5072](https://github.com/thoughtspot/agentspot/pull/5072)
+- Align invite activation with hosted auth UX (SCAL-354382) · `881a464c8ee2` · SCAL-354382 · [#5062](https://github.com/thoughtspot/agentspot/pull/5062)
+- Add AgentSpot-hosted password recovery (SCAL-354337) · `33b1335ce560` · SCAL-354337 · [#5061](https://github.com/thoughtspot/agentspot/pull/5061)
+- AgentSpot-hosted local password sign-in (SCAL-354301) · `902cdaef0ec6` · SCAL-354301 · [#5060](https://github.com/thoughtspot/agentspot/pull/5060)
+- Give the docs-sync CronJob a dedicated least-privilege identity (SCAL-346374) · `8799f330f0bc` · SCAL-346374 · [#5107](https://github.com/thoughtspot/agentspot/pull/5107)
+- Auto-index AgentSpot docs for Scout via a scheduled sitemap sync (SCAL-336441) · `d439e825af76` · SCAL-336441 · [#3188](https://github.com/thoughtspot/agentspot/pull/3188)
+- Faster Data-app loads: gzip the bundle, cache builds, share one React script (SCAL-354409) · `e32f9e710610` · SCAL-354409 · [#5083](https://github.com/thoughtspot/agentspot/pull/5083)
+- Add ThoughtSpot user search for non-team invitations (SCAL-353532) · `84cb9bb4d59d` · SCAL-353532 · [#5033](https://github.com/thoughtspot/agentspot/pull/5033)
+- fix(connectors): stop prewarm threads carrying a stale tenant (SCAL-353879) · `39d7280fd969` · SCAL-353879 · [#5043](https://github.com/thoughtspot/agentspot/pull/5043)
+- Texting: summarize long answers and point to the web chat instead of sending links (SCAL-353400) · `224b563d5e67` · SCAL-353400 · [#5002](https://github.com/thoughtspot/agentspot/pull/5002)
+- Stop exporting HTTP latency twice and cut dev metric volume (SCAL-353383) · `a4f1dddff2d4` · SCAL-353383 · [#4999](https://github.com/thoughtspot/agentspot/pull/4999)
+- fix(connectors): show connector form errors in red and keep the form one size (SCAL-348497) · `0a4331eba256` · SCAL-348497 · [#5015](https://github.com/thoughtspot/agentspot/pull/5015)
+- Stop the App Builder telling users an edit "hit a working copy" (SCAL-347591) · `ea9e89375afe` · SCAL-347591 · [#4928](https://github.com/thoughtspot/agentspot/pull/4928)
+- fix(auth): label local login as password (SCAL-353529) · `623a5584e96b` · SCAL-353529 · [#5021](https://github.com/thoughtspot/agentspot/pull/5021)
+- Act on the PM walkthrough of the connector add and connect flow (SCAL-348497) · `02386dac7378` · SCAL-348497 · [#4940](https://github.com/thoughtspot/agentspot/pull/4940)
+- Stop charging a credit to load an app that only shows data, and move the app window to 12 hours (SCAL-351096) · `f5935b80ce12` · SCAL-351096 · [#4926](https://github.com/thoughtspot/agentspot/pull/4926)
+- fix(home): make the agent, app and workflow cards real links (SCAL-349498) · `5a817317de4a` · SCAL-349498 · [#4957](https://github.com/thoughtspot/agentspot/pull/4957)
+- One Connectors page for admins and members (SCAL-348486) · `b182ddb3f83f` · SCAL-348486, SCAL-348498, SCAL-348497 · [#4184](https://github.com/thoughtspot/agentspot/pull/4184)
+- Bring shared-chat invites to team-cluster parity (SCAL-349903) · `e61e007290bc` · SCAL-349903, SCAL-349998, SCAL-352755 · [#4771](https://github.com/thoughtspot/agentspot/pull/4771)
+- Create ThoughtSpot users during team-cluster invites (SCAL-349998) · `2e5406e29371` · SCAL-349998, SCAL-350208 · [#4710](https://github.com/thoughtspot/agentspot/pull/4710)
+- Adopt V2 invite and resource-share emails (SCAL-352428) · `9af4b2aeea88` · SCAL-352428 · [#4745](https://github.com/thoughtspot/agentspot/pull/4745)
+- Scope ThoughtSpot privilege lookup to the tenant organization (SCAL-350208) · `b333358dfc4b` · SCAL-350208 · [#4410](https://github.com/thoughtspot/agentspot/pull/4410)
+- Add DeepSeek V4.1 Flash on Fireworks as an SRE-selectable model profile (SCAL-352049) · `8ac28ef4092e` · SCAL-352049 · [#4824](https://github.com/thoughtspot/agentspot/pull/4824)
+- Text an agent: bind a pool number, route inbound texts, reply from the agent (SCAL-349771) · `073763c32487` · SCAL-349771 · [#4625](https://github.com/thoughtspot/agentspot/pull/4625)
+- Verify a phone for texting agents on SMS or WhatsApp by QR text or 6-digit code (SCAL-349770) · `5cc52a972bad` · SCAL-349770 · [#4456](https://github.com/thoughtspot/agentspot/pull/4456)
+- Record scheduled workflow runs and attribute their step cost without a page view (SCAL-344027) · `386a3b29414d` · SCAL-344027 · [#3295](https://github.com/thoughtspot/agentspot/pull/3295)
+- Tell the Agent Builder when starter prompts go over the limit of 3 (SCAL-352403) · `5d4fe5408eaa` · SCAL-352403 · [#4717](https://github.com/thoughtspot/agentspot/pull/4717)
+
+### Internal / infra
+
+- Ship the approved WhatsApp welcome template Content SIDs through Terraform (SCAL-354739) · `c9d60f604fb0` · SCAL-354739 · [#5139](https://github.com/thoughtspot/agentspot/pull/5139)
+- Attest the docs-sync CronJob image in Cloud Deploy normal cells (SCAL-346376) · `1e0f4d52b2cf` · SCAL-346376, SCAL-336441 · [#5109](https://github.com/thoughtspot/agentspot/pull/5109)
+- Park unused personal dev namespaces at zero pods (SCAL-353382) · `290baaceeaab` · SCAL-353382 · [#4997](https://github.com/thoughtspot/agentspot/pull/4997)
+- Add Postgres integration tests for inline agent ids on runtime connector routes (SCAL-346740) · `cf94713c72b2` · SCAL-346740, SCAL-335402 · [#3309](https://github.com/thoughtspot/agentspot/pull/3309)
+- chore(cloud-deploy): pin dev SRE runner (SCAL-334744) · `d4fa9c1b575c` · SCAL-334744 · [#5052](https://github.com/thoughtspot/agentspot/pull/5052)
+- fix(deploy): isolate personal runtime workload deploys · `89f499d50315` · [#5051](https://github.com/thoughtspot/agentspot/pull/5051)
+- chore(cloud-deploy): repin control images (SCAL-334744) · `7efe9e8a115d` · SCAL-334744 · [#5050](https://github.com/thoughtspot/agentspot/pull/5050)
+- fix(deploy): allow guarded personal runtime automation · `043e121b83dd` · [#5049](https://github.com/thoughtspot/agentspot/pull/5049)
+- Allow personal shared-runtime workload-only deploys (SCAL-352133) · `083f1940b06d` · SCAL-352133 · [#4700](https://github.com/thoughtspot/agentspot/pull/4700)
+- fix(deploy): preserve runner hooks during LFS checkout (SCAL-354164) · `54a11b764443` · SCAL-354164 · [#5047](https://github.com/thoughtspot/agentspot/pull/5047)
+- Keep flag-gated features off docs pages until the flag is on in prod (SCAL-353255) · `66a24e2e880f` · SCAL-353255 · [#5001](https://github.com/thoughtspot/agentspot/pull/5001)
+- Fail runtime integration tests that skip in CI (SCAL-346347) · `654071537cc8` · SCAL-346347 · [#3297](https://github.com/thoughtspot/agentspot/pull/3297)
+- chore(k8s): right-size personal dev namespaces and park their Slack workers (SCAL-353384) · `2d71a6d928ec` · SCAL-353384 · [#5003](https://github.com/thoughtspot/agentspot/pull/5003)
+- feat(infra): turn on texting in preprod and prod for US and IN (SCAL-341874) · `67ece61bc87d` · SCAL-341874 · [#5041](https://github.com/thoughtspot/agentspot/pull/5041)
+- Let the BizTech LLM-cost ETL service account into the staging SRE portal (SCAL-353533) · `b8ede2c73fb9` · SCAL-353533 · [#5024](https://github.com/thoughtspot/agentspot/pull/5024)
+- Integration test: strangers are refused on every chat route (CONV-1, SCAL-350088) · `c8e9b0010489` · SCAL-350088 · [#4398](https://github.com/thoughtspot/agentspot/pull/4398)
+- Integration test: share, post and revoke a chat over HTTP under row-level security (CONV-5, SCAL-350088) · `548a67795d08` · SCAL-350088, SCAL-342295 · [#4402](https://github.com/thoughtspot/agentspot/pull/4402)
+- Integration test for knowledge-base download, delete and attach scoping (KNOW-1, SCAL-350088) · `8379523014bd` · SCAL-350088 · [#4294](https://github.com/thoughtspot/agentspot/pull/4294)
+- Add integration test that agent write routes refuse other tenants and can-use users (SCAL-347882) · `9aa968bb19ec` · SCAL-347882 · [#3479](https://github.com/thoughtspot/agentspot/pull/3479)
+- Test cookie sessions on real Redis with login enforcement on (AUTH-5, SCAL-350088) · `c1061a993169` · SCAL-350088 · [#4185](https://github.com/thoughtspot/agentspot/pull/4185)
+- Test that row-level security guards every tenant table (AUTH-7, SCAL-350088) · `937f3b255fe9` · SCAL-350088 · [#4175](https://github.com/thoughtspot/agentspot/pull/4175)
+- Test that suspended tenant members are denied until resume (AUTH-6, SCAL-350088) · `b27172cc3205` · SCAL-350088 · [#4173](https://github.com/thoughtspot/agentspot/pull/4173)
+- Run the dataapps list pagination tests on PostgreSQL in CI (SCAL-352644) · `71216199f299` · SCAL-352644 · [#4821](https://github.com/thoughtspot/agentspot/pull/4821)
+- Shadow the texting reply-safety decision model in dev and staging (SCAL-352818) · `86f595a0bbf6` · SCAL-352818 · [#4845](https://github.com/thoughtspot/agentspot/pull/4845)
+- Add an admin credits E2E smoke test (ADM-13, SCAL-343676) · `ef572d555d35` · SCAL-343676 · [#3313](https://github.com/thoughtspot/agentspot/pull/3313)
+- Add a deployed check that python really runs in the code sandbox (RT-10, SCAL-343676) · `4825c58e2bda` · SCAL-343676, SCAL-347962 · [#3322](https://github.com/thoughtspot/agentspot/pull/3322)
+- feat(config): enable invite privilege checks in shared environments · `23bba76e4ef1` · [#4836](https://github.com/thoughtspot/agentspot/pull/4836)
+- Add Postgres integration tests for data app CRUD, sharing and tenant isolation (SCAL-349806) · `840171bde77a` · SCAL-349806 · [#4078](https://github.com/thoughtspot/agentspot/pull/4078)
+- Run the texting worker as its own Deployment (SCAL-349771) · `7561462a9147` · SCAL-349771 · [#4628](https://github.com/thoughtspot/agentspot/pull/4628)
+- chore(coms): enable credential rotation in shared envs (SCAL-352977) · `3b272903f98f` · SCAL-352977 · [#4925](https://github.com/thoughtspot/agentspot/pull/4925)
+
 ## 2026-11-16 — 134b083e3cfa..28ceeff068e7
 
 ### Product changes
