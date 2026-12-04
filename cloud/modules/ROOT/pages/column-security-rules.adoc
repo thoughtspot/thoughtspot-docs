@@ -57,6 +57,28 @@ Column security rules take a different approach:
 
 CLS and CSR coexist — enabling CSR does not remove or replace your existing CLS configuration.
 
+////
+// Pinged Peeyush on 12/4/26 to confirm this is correct
+[#migrate-cls-to-csr]
+== Move from column-level security to column security rules
+
+// SOURCE: column-security-rules.adoc (comparison table); audit item 24 (data and object security page recommends CSR over strict CLS)
+// TODO: verify with engineering the exact UI labels for protecting columns and granting access
+// TODO: verify with engineering whether and when to remove the CLS configuration after migrating a table
+Because CLS and CSR coexist, you can move one table at a time. Before you start, note two differences:
+
+* A protected column is inaccessible to all users except the table owner and admins until a rule grants access. A CLS column is accessible to anyone with access to the table.
+* While both CLS and CSR are enabled, business users also need the table shared with them.
+
+To move a table:
+
+. Record which users and groups can see each restricted column under CLS.
+. On the table, open the *Column Security* tab and protect the columns that CLS restricts today.
+. Grant access to the users and groups you recorded in step 1.
+. Sign in as a test user from each group, and confirm the user sees the columns you expect, in the table and in Models built on it.
+
+If you publish the table to other Orgs, use attribute-based rules. See <<csr-publishing,Column security rules and publishing>>.
+////
 [#attribute-based-rules]
 == Attribute-based rules
 
