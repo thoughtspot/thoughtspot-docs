@@ -240,7 +240,6 @@ Disable SCIM on the base app and create a dedicated Primary Org app configured w
 +
 Check your IdP's provisioning logs and ThoughtSpot audit logs for SSO login events versus SCIM provisioning events.
 If only SSO login events appear for a user with no preceding SCIM provisioning event, the account was created via JIT provisioning and the user was placed in the Primary Org by default.
-// TODO: verify with engineering — confirm what customers should check when diagnosing JIT vs. SCIM provisioning events. Clarify the recommended ThoughtSpot UI path or audit log location. The source draft references an internal log term that must not appear in customer-facing content.
 
 - *Is the correct Org-specific token configured in each IdP application?*
 +
@@ -252,4 +251,10 @@ This applies to both the internal-user and external-user scenarios.
 +
 Assigning an external user to multiple applications provisions them into multiple Orgs, which violates the single-Org isolation expected for external users.
 Remove the extra assignment and deprovision the user from the unintended Org.
-// TODO: verify with engineering — confirm the steps for deprovisioning a user from an Org they were incorrectly provisioned to (UI path or API call).
+
+- *SCIM provisioning fails with HTTP 401 errors after upgrading to ThoughtSpot Cloud 26.10.0.cl or later*
++
+After an upgrade to ThoughtSpot Cloud 26.10.0.cl or later, SCIM provisioning can fail with HTTP 401 errors if the SCIM token was generated before the upgrade.
+To fix this, generate a new SCIM token in each affected Org.
+Then update the token and the SCIM base URL in your identity provider.
+// SOURCE: SCAL-357453, Slack thread https://thoughtspot.slack.com/archives/C0CTXCZ35/p1796379811592029
