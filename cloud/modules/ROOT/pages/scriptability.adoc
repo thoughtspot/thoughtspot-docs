@@ -1,11 +1,11 @@
 = Import and export TML files
-:page-last_updated: Oct 6, 2026
+:page-last_updated: Dec 7, 2026
 :linkattrs:
 :experimental:
 :author: Mark
 :page-aliases: /admin/ts-cloud/scriptability.adoc
 :description: Export and import Models, views, SQL Views, tables, Liveboards, Monitor alerts, and Answers in a human-readable format.
-:jira: SCAL-320911, SCAL-337718
+:jira: SCAL-320911, SCAL-337718, SCAL-357030
 
 
 
@@ -56,7 +56,7 @@ NOTE: Smart Merge is only available using the REST API.
 
 == Prerequisites
 
-You may notice that you don't see options to Import, Export, or Edit TML for certain objects. If you don't have the required permissions to import, export, or edit the TML for an object, you won't see TML options for that object.
+You may notice that you don't see options to Import, Export, or Edit TML for certain objects. If you don't have the required permissions or privileges to import, export, or edit the TML for an object, you won't see TML options for that object.
 
 Refer to the following tables for required permissions for importing, editing, and exporting the TML for Liveboards, Answers, Models, tables, and views.
 
@@ -82,6 +82,32 @@ When importing a Model or view, you must have the *can manage data* permission.
 [#export-permissions]
 *Export*
 
+To export the TML of an object, you must have *view* access to the object. For Liveboards and Answers, you also need a privilege that allows you to create that type of object.
+
+// SOURCE: SCAL-357030
+[width="100%" cols="2,6"]
+[options='header']
+|===
+| Object type | Required access and privileges
+
+| Liveboard
+| *View* access to the Liveboard and the *Can create Liveboards* privilege.
+
+| Answer
+| *View* access to the Answer and the *Can create Answers* privilege.
+
+| Model
+| *View* access to the Model. No additional privilege is required.
+
+| Table
+| *View* access to the Table. No additional privilege is required.
+|===
+
+// TODO: verify with engineering whether Views and SQL Views follow the Model and Table rule (view access only).
+
+The following table lists the access required for dependents when you export an object with or without its dependents.
+// TODO: verify with engineering how the Can create Liveboards and Can create Answers privileges apply when you export a Liveboard or Answer with its dependents.
+
 |===
 | Export with dependents | Export without dependents
 
@@ -98,7 +124,7 @@ The individual object does not export, and you receive an error message about th
 
 *Edit*
 
-To edit TML for an object using the in-product TML editor, you must have the permissions required to both export the object and to import and update the object, as listed in the <<import-permissions,import>> and <<export-permissions,export>> permissions.
+To edit TML for an object using the in-product TML editor, you must have the permissions and privileges required to both export the object and to import and update the object, as listed in the <<import-permissions,import>> and <<export-permissions,export>> permissions. For Liveboards and Answers, this includes the *Can create Liveboards* or *Can create Answers* privilege required for export.
 
 [#export-object]
 == Export an object
