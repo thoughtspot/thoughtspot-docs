@@ -1,0 +1,800 @@
+= AgentSpot administration
+:last_updated: Nov 30, 2026
+:linkattrs:
+:experimental:
+// :page-layout: default-agentspot-no-index
+:page-layout: default-agentspot-docs
+:page-aliases:
+:description: Learn how to administer AgentSpot
+:jira: SCAL-333599, SCAL-330488, SCAL-344295
+
+[.lead]
+Learn the essential steps for an administrator to set up AgentSpot for their team.
+
+== Setting up AgentSpot
+
+To set up AgentSpot, complete the following steps in order.
+Completing setup before adding end users ensures AgentSpot is ready for new users when they sign in for the first time.
+
+. *Set up roles and groups in ThoughtSpot*: Create the roles and groups your users will need, but do not add end users to the groups yet.
+For details, see xref:agentspot-admin.adoc#managing-users[Managing users].
+. *Configure connectors in AgentSpot*: Sign in to AgentSpot and enable the connectors your organization will use.
+For details, see xref:agentspot-admin.adoc#managing-connectors[Managing connectors].
+. *Set up org memory*: Add your organization's key facts and behavioral rules so that all agents and workflows share consistent context from the start.
+For details, see xref:agentspot-admin.adoc#org-memory[Org memory].
+. *Create and share agents*: Set up agents and share them with your team so end users have a useful starting point.
+For details, see xref:agentspot-create-agent.adoc[].
+. *Add end users to their groups in ThoughtSpot*: Once setup is complete, add users to the groups you created in step 1.
+For details, see xref:agentspot-admin.adoc#managing-users[Managing users].
+. *(Optional) Enable the default agent called Scout:*. Scout appears as a chat box on the *My workspace* tab of the AgentSpot home page. For details, xref:agentspot-admin.adoc#enable-scout[Enabling Scout].
+
+
+[#managing-users]
+=== Managing users
+To add users to AgentSpot, you must do the following in your ThoughtSpot instance:
+
+. Create a role with AgentSpot privileges.
+. Add your role to a group.
+. Add users to your group, as needed.
+
+There are two primary AgentSpot privileges you can assign to a role:
+
+[cols="1,3"]
+|===
+| Privilege | Description
+
+| *Can manage AgentSpot* | Full administrative access to manage connectors, agents, and organization-wide settings
+| *Can access AgentSpot* | Access to AgentSpot to use shared agents
+|===
+
+IMPORTANT: Users can only access AgentSpot after they have been assigned a role containing one of these privileges.
+
+==== Creating a role with AgentSpot privileges
+
+To create a role with AgentSpot privileges, do the following:
+
+. Sign in to your ThoughtSpot instance.
+. Go to the *Admin* tab.
+. Under the *Admin* tab, click *Roles*.
+. Click *Create role*.
+. In the _Create role_ window, enter a Role name and description.
+. Click *AgentSpot Control*.
+. Select one or more AgentSpot privileges for your role.
+. Click *Review selection*.
+. Review the role name, description, and admin controls.
+. When you are ready to save your role, click *Save*.
+. Create additional roles as needed.
+
+==== Adding your role to a group
+
+To add your role to a group, do the following:
+
+. Under the *Admin* tab, click *Groups*.
+. Click the *More options* image:icon-more-10px.png[more icon] menu associated with the group and select *Edit*.
+. In the _Select roles_ section, select the checkbox for the role(s) you want to add and click *Review selection*.
+. Review the roles you added and make changes, if needed.
+. When you are ready to save your group, click *Save*.
+
+==== Adding users to a group
+
+NOTE: When setting up AgentSpot for your organization, make sure you configure connectors, set up org memory, and create and share agents *before* adding end users to AgentSpot groups. For more information, see <<_setting_up_agentspot, Setting up AgentSpot>>.
+
+To add a user to a group, do the following:
+
+. Under the *Admin* tab, click *Users*.
+. Click the *More options* image:icon-more-10px.png[more icon] menu associated with the user and select *Edit*.
+. In the _Edit user_ window, select the group which you want to add the user to and click *Save*.
+
+After you set up your AgentSpot users, you are ready to log in to AgentSpot and add connectors. For details, see <<managing-connectors,Managing connectors>>.
+
+NOTE: After users are added to a group with an AgentSpot privilege, they must refresh their browser while on the Insights tab of their ThoughtSpot instance before the AgentSpot option appears in the navigation.
+
+[#enable-scout]
+=== Enabling Scout, the default agent
+
+Scout is a default agent which appears for all users as a chat box under the *My workspace* tab on the AgentSpot home page.
+
+With Scout, you can describe what you're trying to do, and Scout points you to an agent, workflow, or app that already does that job. If nothing exists, Scout can help you to build it. Scout can also answer questions about using AgentSpot. For more information about what Scout can do, see xref:agentspot-getting-started.adoc#scout[Use the default agent, Scout]. To enable Scout, you must contact {support-url}.
+
+== Admin Settings
+
+In the Admin Settings page you can view and manage the AgentSpot workspace. It is organized into the following sections:
+
+* *Connectors*: Manage connectors to different applications. See xref:agentspot-admin.adoc#managing-connectors[Managing connectors].
+* *Slack bot*: Enables two-way communication between Slack users and AgentSpot AI agents — without leaving Slack. See xref:agentspot-admin#slack-bot[Slack bot].
+* *Usage*: View the overall usage of AgentSpot. See xref:agentspot-admin.adoc#usage[Monitoring usage].
+* *Users*: View details about AgentSpot users. See xref:agentspot-admin.adoc#users[Monitoring users].
+* *Audit log*: View a chronological list of logged events. See xref:agentspot-admin.adoc#audit-log[Audit log].
+* *Org memory*: Add and manage the shared facts and rules that ground all agents and workflows in your organization. See xref:agentspot-admin.adoc#org-memory[Org memory].
+
+[#managing-connectors]
+=== Managing connectors
+Connectors allow AgentSpot to interact with external applications like Jira, Slack, and Clay.
+
+As an administrator, you have the authority to:
+
+* *Add or remove connectors:* for your entire organization.
+* *Test before sharing:* Activate a connector for yourself to verify it works before making it available to all users.
+
+In the image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors* page, you can see the list of Available Connectors. Once you add a connector, it appears in the list of Already Added connectors near the top of the page.
+
+On the *Admin Settings* > *Connectors* page, you can see which admin set it up and when. If that admin is no longer available, the row reads _a former admin_ instead of a name.
+// TODO: verify with engineering — confirm which connectors show this line (for example, connectors added before this change)
+
+NOTE: New connectors are added on a regular basis. Check the image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors* page for the current list.
+
+==== Requirements for adding a connector
+
+* Your company must have a license for the external application.
+* You must have access to that external application.
+* For custom connectors, and for catalog connectors whose server URL is specific to your organization, you must know the MCP server URL. Copy it from the vendor's admin console or setup page.
+* Some applications require setup on their side first, such as turning on MCP access, creating an OAuth app, or adding the AgentSpot callback URL `https://oauth.thoughtspot.app/callback`. For details and examples, see xref:agentspot-connector-setup.adoc[].
+
+// SOURCE: SCAL-330488; standard_integrations.json (mcp_url_mode FIXED and USER_SUPPLIED)
+
+==== Adding a connector
+AgentSpot ships with native connectors for popular applications, listed under *Available Connectors*. If you want to connect to an external application that is not included, you can add it using a custom connector.
+
+To add a connector, do the following:
+
+. Sign in to AgentSpot.
+. Click image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* in the upper-right corner.
+. Under the _Connectors_ tab, do either of the following:
+.. For an available connector: In the box for the connector, click *Add*.
+.. For a custom connector: Click *+ Custom Connector*.
+. In the _Register_ window, do the following:
+.. For *Connector Name*, do either of the following:
+... For an available connector (Optional): A name is already provided, but you can change it if you want.
+... For a custom connector: Create a name for your connector.
+.. For *Server URL*, enter the connector's MCP server URL. (Refer to the product's documentation for that.)
+.. (Optional) For *Transport Type*, select either of the following:
+... Streamable HTTP (Default and recommended)
+... Server-Sent Events (SSE)
+.. (Optional) Enter a *Description*.
+.. (Optional) Choose an *Authentication* method.
+.. (Optional) Enter a *Client ID* (or leave it empty for auto-registration)
+.. (Optional) Enter a *Client Secret* (or leave it empty for PKCE flow)
+.. Click *Register Connector*.
+
+[NOTE]
+====
+Some connectors, such as *Google Workspace* and *Microsoft 365*, are platform-native and do not require an MCP server URL. These connectors may prompt for administrator consent or OAuth authorization instead of the registration form described above.
+====
+
+TIP: If the external application asks for a redirect or callback URL when you create its OAuth app, enter `https://oauth.thoughtspot.app/callback`. For vendor-specific steps, see xref:agentspot-connector-setup.adoc[].
+
+You can test the connection in the _Register_ window before you save. Testing is optional and does not save or turn on the connector.
+// SOURCE: add-edit-connector-modal.container.tsx (CALLBACK_URI); eureka/arsenal/docs/test-connection-flow.md
+// TODO: verify with engineering — confirm the test control label so it can be added as a numbered step
+
+
+[#sharing-connectors]
+==== Sharing a connector with your organization
+Whether a new connector is shared with your organization depends on where you add it:
+
+* *From the Agent builder*: When you add an app while building an agent, AgentSpot shares the connector with everyone in your organization right away, and does not ask you to share it.
+The automatic share is recorded in the same way as sharing a connector manually.
+For details, see xref:agentspot-create-agent.adoc#connect-during-build[Connecting apps while you build].
+* *From Admin Settings*: When you add a connector from the *Connectors* tab, it is private to administrators by default.
+It does not appear in the connector list for non-admin users until you share it.
+This lets you register and test a connector before rolling it out.
+Right after you add a connector, AgentSpot also prompts you to share it.
+
+// SOURCE: SCAL-344295
+// TODO: verify with engineering — SCAL-344295 left open whether the admin-only default stays for the Connectors tab or was removed product-wide; confirm before publishing
+// TODO: verify with engineering — confirm where the automatic share appears (for example, the audit log or the connector's "configured by" details)
+
+In the *Already Added* list, each connector row shows its availability and lets you change it:
+
+* *Share to all:* Click *Share to all* on a private connector and then click *Share* to confirm. At that point, it is available to every user in your org. Once shared, the row shows a *Shared* badge.
+* *Make private:* From the connector's actions menu image:icon-more-10px.png[more], select *Make private* and then click *Make private* to confirm you want to withdraw the shared connector. A connector that is made private is no longer accessible to non-admin users.
+
+NOTE: Making a connector private removes it from non-admin users' connector lists. Existing agents that depend on it may no longer be able to use it until it is shared again.
+
+==== Deleting a connector
+
+Agents, workflows, and Apps keep a reference to the specific connector they were built with. When you delete a connector, every agent, workflow, and App that uses it stops working, and adding the same connector again does not fix them — each one must be reconnected by its owner.
+
+When you delete a connector, the confirmation window tells you how many objects use it, for example: _8 agents, 3 workflows and 1 app use this connector and will stop working._ The window shows counts only, not the names of the objects. If AgentSpot can't count them, the window shows the same warning without numbers, and you can still delete the connector.
+// TODO: verify with engineering — confirm where the delete action sits on the Admin Settings > Connectors page
+
+To delete a connector, do the following:
+
+. In AgentSpot, go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings*.
+. In the *Connectors* tab, under *Already Added*, find the connector you want to delete, and click the *More options* image:icon-more-10px.png[more icon] menu associated with the connector and select *Delete*.
+
+==== Managing a connector's tool permissions
+
+Each connector exposes a set of tools that agents can call. As an administrator, you can review and control which of a connector's tools are authorized for use in your organization.
+
+To manage tool permissions for a connector, do the following:
+
+. Go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors*.
+. In the *Already Added* section, click the *More options* image:icon-more-10px.png[more icon] menu associated with the connector and select *Manage tool permissions*.
+. In the *Manage tool permissions* window, specify which tools you want to allow or block. You can specify individual tools or all tools.
+. Click *Done*.
+
+Tool authorization is enforced centrally, so a tool that is not authorized cannot be called by any agent in your organization.
+
+==== Custom connectors
+If an application is not in the list of available connectors, you can add it using a custom connector. Provide the URL for the MCP server and complete the setup to enable any compatible tool. Refer to the documentation for the product you want to connect for its MCP server URL.
+
+==== User authentication and security
+Connectors use each user's existing credentials for the target application.
+When an admin adds a connector, such as Jira, each user must complete a one-time sign-in with their own credentials to authorize AgentSpot to act on their behalf.
+AgentSpot respects all existing permissions within the target app — users can only access data and perform actions they are already authorized to access in that application.
+
+////
+NOTE TO WRITER: The doc assistant merged two overlapping paragraphs here into one.
+Reason: The two paragraphs stated the same policy twice in different words. The only
+unique detail in the second was the Jira example, which is kept above.
+Action required: Review before publishing. The original second paragraph was:
+
+When an admin enables a connector (e.g., Jira), each user must log in with their individual credentials. AgentSpot respects all existing permissions within the target app; users will only see data and perform actions they are already authorized to access.
+////
+
+==== Troubleshooting connectors
+
+If a connector fails to register or connect, check the following:
+
+* The external application is set up to accept MCP connections. Some vendors require you to turn on MCP access first.
+* `https://oauth.thoughtspot.app/callback` is listed as an allowed redirect URL in the vendor's app.
+* After any change to scopes or redirect URLs, the vendor's app has been reinstalled or republished.
+* The user has connected their own account from the user menu > *Connectors*, and the agent includes the connector.
+
+For more fixes and vendor-specific steps, see xref:agentspot-connector-setup.adoc#troubleshooting[Troubleshooting].
+
+NOTE: The Slack connector, which lets agents work in Slack, is separate from the <<slack-bot,Slack bot>>, which lets users talk to agents from Slack. To set up the Slack connector, see xref:agentspot-connector-setup.adoc#slack-connector[Slack].
+// SOURCE: AgentSpot Technical FAQ, Connector setup information tab
+
+[#slack-bot]
+=== Slack bot
+
+The AgentSpot Slack bot lets users interact with their agents from Slack. Once an admin connects a Slack app
+and connects a channel to an agent, anyone in that channel can @mention the bot and receive agent responses in the
+same thread.
+
+Setup crosses back and forth between Slack and AgentSpot. The order matters, and AgentSpot states it directly
+on the page: use the event request URL in Slack, then verify the app before connecting channels.
+
+Here's what it supports:
+
+* Interact with AI agents directly in Slack
+** @mention an agent in a Slack channel thread to ask it questions or trigger tasks
+** The agent processes your message and replies back in the same Slack thread
+** Works in public channels, private channels (with appropriate permissions), and direct messages (off by default, but the admin can opt-in).
+* Prompt users to connect an agent's connectors: if a Slack user asks a shared agent for something that needs a connector they have not connected in AgentSpot, the bot prompts them to connect it.
+// TODO: verify with engineering — confirm the wording of the Slack prompt and where it appears (in the thread or as a private message)
+
+==== Before you begin
+- You need permission to create and install a Slack app in your workspace. Scope changes may require
+workspace-admin approval.
+- You need admin access to AgentSpot (Admin Settings)
+- At least one agent must already exist, and be ready to connect.
+- Channel connections support both public and private channels. The bot must be invited to a channel before it can be connected. A disclosure checkbox is required when connecting any channel; the text follows the selected reply mode and is the same for public and private channels. Direct messages are off by default, but an admin can set a default agent for direct messages.
+
+[#part1]
+==== Part 1: Create the Slack app from a manifest
+
+. Go to https://slack.com[slack.com^].
+. Click the *Your Apps* button in the top right corner of the page.
+. Sign into your Slack account if prompted.
+. In the Slack API console, click *Create New App*, then choose *From a manifest* under "Or start your own way."
++
+[.bordered]
+image::slack-bot-new-app.png[]
+
+
++
+TIP: *From a manifest* accepts JSON or YAML files.
+
+Starting from a manifest sets the bot profile, scopes, and event subscriptions in one shot, which avoids the
+missing-scopes failure entirely.
+
+.Socket Mode hides the Request URL
+[IMPORTANT]
+====
+This manifest ships with `socket_mode_enabled: true`. AgentSpot delivers events over an HTTP event request URL, and Slack hides the Request URL field in Event Subscriptions
+while Socket Mode is on. If you cannot find that field in Part 4, turn Socket Mode off under *Settings > Socket Mode*.
+====
+
+[source,JSON]
+----
+{
+  "display_information": {
+    "name": "AgentSpot",
+    "description": "Ask your AgentSpot agents questions directly in Slack.",
+    "long_description": "AgentSpot brings your ThoughtSpot agents into Slack. Mention the bot in any channel it has been invited to and it replies in the same thread, so your team can ask questions, pull data, and trigger tasks without leaving the conversation.",
+    "background_color": "#0d0e0f"
+  },
+  "features": {
+    "app_home": {
+      "home_tab_enabled": false,
+      "messages_tab_enabled": true,
+      "messages_tab_read_only_enabled": false
+    },
+    "bot_user": {
+      "display_name": "AgentSpot",
+      "always_online": true
+    }
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "app_mentions:read",
+        "canvases:read",
+        "channels:history",
+        "channels:join",
+        "channels:read",
+        "chat:write",
+        "files:read",
+        "files:write",
+        "groups:history",
+        "groups:read",
+        "im:history",
+        "im:read",
+        "lists:read",
+        "mpim:history",
+        "reactions:write",
+        "users:read.email",
+        "users:read"
+      ]
+    },
+    "pkce_enabled": false
+  },
+  "settings": {
+    "event_subscriptions": {
+      "bot_events": [
+        "app_mention",
+        "message.channels",
+        "message.groups",
+        "message.im",
+        "message.mpim"
+      ]
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}
+----
+
+Rename `agentspot` and the slash command to suit the integration.
+[#part2]
+==== Part 2: Copy the credentials
+
+As soon as the app is created and installed, Slack shows a "
+<app-name> is ready!" dialog with Your app
+credentials. This is the easiest place to grab the bot token. The eye icon reveals it, the copy icon copies it.
+
+[.bordered]
+image::agentspot-bot-ready.png[]
+
+Shown immediately after creating the app from a manifest. Copy the Bot token here.
+
+. In the _Your app credentials_ section, copy the *Bot token* and save it to a text file or other document.
++
+.About the App token
+[NOTE]
+====
+The xapp-... App token is generated because the manifest sets
+`socket_mode_enabled: true`. AgentSpot's Admin UI does not ask for it. It only needs Bot token, Signing secret, and App ID. Ignore it unless you are building a Socket Mode app of your own.
+====
+. Go to *Basic information* > *App Credentials* and copy both *App ID* and *Signing Secret* and paste them into a text file or some other document. You'll need to copy and paste each one in another step.
++
+[cols="20%,55%,25%"]
+|===
+|Value |Where in Slack |Format
+
+|Bot token
+|"is ready!" dialog, or OAuth & Permissions > OAuth tokens
+|`xoxb-...`
+
+|App ID
+|Basic Information > App Credentials
+|`A...`
+
+|Signing Secret
+|Basic Information > App Credentials
+|Hex string
+|===
++
+.A Client Secret is not the Bot token.
+[IMPORTANT]
+====
+A Client Secret is a plain hex string and is the wrong value. The Bot token
+field rejects anything that is not a valid xoxb- token and save it in a text file or other document.
+====
++
+If you dismiss that dialog, or need the token again later, go to *OAuth & Permissions >
+OAuth Tokens*:
++
+[.bordered]
+image::slack-oauth-permissions.png[]
++
+Any time you change scopes a yellow banner appears (as shown in the above image), prompting you to reinstall. You must reinstall your app before the token picks the scopes, and reinstalling reissues the token.
+
+==== Part 3: Add the Slack app in AgentSpot
+
+. In AgentSpot, go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Slack bot* and click *+Add Slack app*.
+. Paste in the Slack app ID, Signing secret, and Bot token.
++
+[cols="1,1"]
+|===
+|Name in Slack API |Name in AgentSpot admin settings
+
+|App ID
+|Slack app ID
+
+|Signing Secret
+|Signing secret
+
+|Bot User OAuth Token
+|Bot token
+|===
++
+[.bordered]
+image::add-the-slack-app.png[]
++
+New apps start as `verification_failed` with "Workspace not verified yet", This message remains until Parts 4 and 5 are done.
++
+Once saved, the app appears under Installed Slack Apps with a status badge, its App ID, and an Event request URL. The URL is unique per installation and follow this format:
++
+[source]
+----
+https://app.<tenant>.thoughtspot.cloud/api/v1/slack/tenants/<tenantId>/installations/<installationId>
+----
+
+==== Part 4: Paste the Event request URL into Slack
+
+Copy the Event request URL from the app's row, then in the Slack API console go to Event Subscriptions:
+
+. Toggle *Enable Events* to on.
+. Paste the Request URL and wait for Slack to show *Verified*. Copy it exactly, with no trailing white space. It must begin with `https://`.
+. Under *Subscribe to bot events*, confirm `app_mention` is listed. The manifest adds it, but be sure to confirm it is listed.
+
+If verification fails and the URL is definitely correct, then it is an endpoint issue. In that case, contact {support-url}.
+
+==== Part 5: Disable Socket Mode
+
+. In the Slack API dashboard, go to the *Socket Mode* tab and turn off the *Enable Socket Mode* toggle under *Connect using Socket Mode*.
++
+[.bordered]
+image::disable-socket-mode.png[]
+
+==== Part 6: Invite the bot, then connect a channel
+
+. In Slack, in the target channel run this command: `/invite @your-bot-name`
+. Back in AgentSpot, reload the image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Slack bot* page.
+. In the left sidebar, select the Slack app you want to configure.
+. In the *Channel connections* section, click *Connect channel*.
+. In the dialog, do the following:
+.. Select the channel from the dropdown.
++
+Channels are marked as public (with `#` prefix) or private (with a lock icon). Channels where the bot is not a member are disabled — invite the bot first, then click *Refresh channels*.
+.. Select the agent from the dropdown.
+.. Choose when the agent replies. *Only when @mentioned* keeps the agent quiet until someone @mentions it.
++
+Other reply modes, *When it can help* and *Every conversation*, let the agent read the channel and reply without an @mention. They appear only when listen mode is turned on for your organization, and they need a verified Slack app. A channel shared with other workspaces in your Slack organization can only reply when @mentioned.
+// TODO: verify with engineering — listen mode is not turned on in every environment yet; confirm whether to document the listen reply modes before it is generally available
+.. Select the disclosure checkbox.
++
+The disclosure text follows the reply mode you chose and is the same for public and private channels. For *Only when @mentioned*, it confirms that the channel will be connected to the selected agent and that @mentions can send thread context to AgentSpot for authorized users. If you later change the channel, agent, or reply mode, you must select the checkbox again.
+.. Click *Connect channel*.
+
+If listen mode is turned off after a channel was saved with a listen reply mode, the channel shows as *Paused*. Its edit dialog shows the saved mode. You can still switch the channel to *Only when @mentioned*.
+// TODO image: capture the reply mode options in the Connect channel dialog
+
+==== Part 7: Test
+
+- Mention the bot in the connected channel. The agent replies in the same thread.
++
+If the Slack app has the optional `reactions:write` scope, the bot also shows its progress on your message: an eyes (👀) reaction while it works, replaced by a check mark (✅) when it replies, or by a warning reaction if the request is denied or fails. Reactions are best effort. A missing scope or a Slack error never stops the reply.
++
+TIP: Test at the top level of the channel first rather than inside an existing thread. It rules out a whole class of
+ambiguity if something is wrong.
+
+==== Required scopes
+
+AgentSpot enforces a minimum set and names the missing ones in the error. The following are mandatory:
+
+[source]
+----
+app_mentions:read, channels:read, users:read, users:read.email
+----
+The full manifest grants 16. Trim to least privilege for your actual flows, because excess scopes raise operational and security risk.
+
+
+|===
+|Purpose |Scopes |Needed when
+
+|Core mention and
+reply
+|`app_mentions:read , chat:write`
+|Always.
+
+|Channel listing and
+joining
+|`channels:read , channels:join , channels:history`
+|Always. `channels:read` populates the connection dropdown.
+
+|Private channels
+|`groups:history , groups:read`
+|Connecting a private channel to an agent.
+
+|Direct messages
+|`im:history , im:read`
+|Setting a default agent for DMs. Off by default; admin can opt in per app.
+
+|Group DMs
+|`mpim:history`
+|Group DM support is not available in this UI.
+
+|Slash command
+|`commands`
+|Using `/agentspot`
+
+|Files
+|`files:read , files:write`
+|Agent handles file uploads or outputs.
+
+|Reactions
+|`reactions:write`
+|Optional. Bot shows progress with reactions on the triggering message: eyes while working, then a check mark on success (or a warning if the request is denied or fails).
+|===
+
+==== Troubleshooting
+
+Every failure in this flow is silent. You get a disabled control or a generic status, never an explanation. These are
+the four, in the order that they occur.
+
+[.faq]
+--
+Slack token is missing required Slack scopes::
+Adding scopes does not grant them to an existing token. Slack shows a yellow
+banner reading "You've changed
+the permission scopes your app
+uses. Please reinstall your app for these changes to take effect."
+
+. Open *OAuth & Permissions > Bot Token Scopes* and confirm the scopes are under Bot, rather than User. They are two separate columns.
+.  Click *Reinstall to <workspace>*.
+. Copy the new Bot User OAuth Token. Reinstalling reissues it, so the one in AgentSpot is now stale.
+. Update the Bot token in AgentSpot, save, then click *Verify* again.
+
+Bot is connected but never replies::
+
+When the bot is connected but never replies, it can be caused by any of the following:
+
++
+====
+- The signing secret is incorrect.
+- Socket mode is enabled.
+- Event Subscriptions are not enabled.
+- The Slack API needs to be reinstalled.
+====
+
++
+Recommended next steps:
+
++
+. Make sure the signing secret is correct. AgentSpot signature-verifies every inbound event, so a stale or mistyped signing secret means events arrive and are silently rejected. This produces exactly this symptom. For details, see <<part2, Part 2: Copy the credentials>>.
+. Make sure Socket Mode is disabled, see <<part1, Part 1: Create the Slack app from a manifest>>.
+. Make sure Event Subscriptions is enabled, the URL shows Verified, and `app_mention` is subscribed. If there is no Request URL field at all, Socket Mode is still on.
+. If the app was reinstalled after adding the event, Event subscriptions in Slack must be reinstalled.
+. The Slack email matches the AgentSpot email. That is what `users:read.email` is for. An unmatched sender is dropped.
+. The user has agent access. Slack does not widen access. Only users who already have the agent in AgentSpot can trigger it.
+
++
+In AgentSpot use image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Audit log* to split the problem. If nothing is logged it means Slack is not sending, so check causes 1 and 2. Logged but no run means AgentSpot is rejecting, so check causes 3 through 5.
+
+Connecting overwrites an existing one::
+Channel to agent mapping is 1:1. Connecting a channel that is already connected replaces the previous agent. This is why
+connecting channels is admin-only.
+--
+
+[#usage]
+You can monitor high-level metrics including the following:
+
+* Total active users
+* Number of conversations
+* Connector usage frequency
+
+The page also shows top agents, workflows, and apps by usage, plus total and failed run counts over the selected time range.
+
+[#users]
+=== Monitoring users
+The _Users_ page allows you to view detailed information about users in your AgentSpot organization.
+
+It provides the following information:
+
+* *Users*: Number of total users
+** *Name*
+** *Email address*
+** *Role*: Member or Admin
+
+You can download a .csv file containing a complete list of AgentSpot users, including User ID, Name, Email, and Role by clicking image:download-agent-spot.svg[10,Admin Settings] *Export*.
+
+TIP: To add or remove AgentSpot users, you must go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Users* in your ThoughtSpot instance.
+// TODO: verify with engineering — this TIP may be stale now that teammates can be invited from AgentSpot (PR#3136)
+
+==== Inviting teammates
+
+You can invite teammates to AgentSpot by doing the following:
+
+. Do either of the following:
+.. From the home page, click *Invite your team*
+.. From the *Admin Settings* > *Users* page, click *Invite users*.
+. In the *Invite your team to join AgentSpot* dialog, enter one or more email addresses. AgentSpot checks that each address is valid before sending.
+. (Optional) You can add a note to give more information to the people you are inviting.
+. Click *Send invite*.
+
+Pending invitations appear as *Invited* in the list of users on the _Users_ page, where you can resend an invitation or remove it. Invitees complete the sign-in from the link in their invitation email.
+
+If an invitation expires before someone accepts it, you can invite that address again. If some addresses in a batch can't be invited, the rest of the invitations are still sent.
+
+[#entering-email-addresses]
+.Email field requirements
+****
+* Separate addresses with commas. Suggestions apply to the name you are typing, and the names before it are kept when you press *Enter*.
+* AgentSpot doesn't add your company's email domain to a plain name, such as `maya`, on its own; the entry is marked *Not a valid email address* so you can fix it. To use your company's domain, type `@` after a name, such as `maya@` — the domain is then added to every plain name in the field. Names with dots, such as `maya.patel`, are allowed. A complete address is used as typed.
+* A pasted entry in the form `+Maya Patel <maya@example.com>+` counts as one person.
+* If the same address is entered twice, the extra entry is marked *Listed twice*. The invitation is still sent once.
+* Entries that are not valid addresses are listed with the reason. The dialog shows how many people it is inviting and how many can't be invited.
+* If an address can't be invited after you click *Send invite* — for example, because the person is *Already a member* — the reason appears on that person's row and the dialog stays open, so you can fix or remove the entry. People who were invited are removed from the list.
+* Press *Esc* to close the suggestion list without closing the dialog. Press *Backspace* in an empty field to remove the last person you added.
+****
+
+[#audit-log]
+=== Audit log
+
+The audit log page displays a chronological list of logged events, most recent first.
+
+Each entry shows:
+
+* Time: Month, day, year and time (based on user's timezone)
+* Actor: Firstname, lastname, and email address of the user
+* Action: Specific action performed
+* Resource: Which resource was used (for example, a tool call or workflow)
+
+==== Filtering the audit log
+
+You can filter the audit log by a specific action, actor user ID, and a date range.
+
+You can download a .csv file of the audit log by clicking image:download-agent-spot.svg[10,Admin Settings] *Export*.
+If you filter the audit log before downloading it, the downloaded file will only include your filtered version.
+
+[#org-memory]
+== Org memory
+
+Org memory is the shared set of facts and behavioral instructions that AgentSpot applies across all agents and workflows in your organization.
+Setting up org memory early in the setup process ensures that every agent your team builds or uses starts with accurate, consistent organizational context — without each agent needing to be individually configured with the same information.
+
+TIP: Seed org memory before creating agents or adding end users.
+Agents built on top of a well-configured org memory require less individual instruction and behave more consistently across your organization.
+
+=== Verified facts vs. instructions
+
+Org memory is organized into two types of entries:
+
+[cols="1,1,3", options="header"]
+|===
+| Type | Think of it as... | Description
+
+| *Verified facts*
+| Grounding truths
+| Org-wide reference values every agent trusts and checks its own answers against before replying.
+Verified facts help agents reason correctly when they encounter numbers, names, or terms that should match known values.
+For example, if an agent retrieves a revenue figure that does not match the fact you provided, it will flag the discrepancy and ask for clarification.
+
+| *Instructions*
+| Behavioral recipes
+| Rules every agent in this org should follow on every reply — data to scope or skip, formatting, and defaults.
+Instructions define how agents should behave in specific situations — including boundaries, approval steps, and standard operating procedures.
+For example, an instruction might specify that outbound customer emails require human approval before being sent, or define the steps your organization follows for competitive intelligence research.
+|===
+
+=== What to include in org memory
+
+The following table lists suggested categories of information that are most valuable to include.
+Org memory entries are free-form; these categories are guidance rather than UI-mandated fields.
+
+[cols="1,3", options="header"]
+|===
+| Category | Examples
+
+| *Company basics*
+| Company name, legal name, industry, headquarters locations
+
+| *Financial context*
+| Annual revenue, fiscal year start date, quarter definitions
+
+| *Products and services*
+| Product names, descriptions, and which ThoughtSpot data models are associated with each
+
+| *Key metrics and acronyms*
+| Definitions for internal metrics, abbreviations, and terminology used across teams
+
+| *Technology stack*
+| Names of key tools, platforms, and systems in use
+
+| *Instructions and procedures*
+| Standard operating procedures, approval requirements, and behavioral boundaries for agents
+(for example, "Exclude test accounts from all reports" or "Outbound customer emails require human approval before sending")
+|===
+
+=== Adding org memory
+
+To add facts and instructions to org memory, do the following:
+
+. Sign in to AgentSpot.
+. Click image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* in the upper-right corner.
+. Select the *Org memory* tab.
+. Click inside the field for *Verified facts*, *Instructions*, *Terminology*, or *Playbooks*, depending on the type of entry you are adding.
+. Enter your content.
++
+NOTE: Org memory entries support Markdown formatting.
+You can use tables, lists, and headings to organize content within a single entry.
+. Click the checkbox to save your changes.
+. Repeat for each type of memory information that you want to add.
+
+You can review, edit, and correct individual entries at any time by clicking directly into them.
+
+=== Memory and learning switches
+
+The Org memory tab includes two independent controls that manage how memory functions across your organization:
+
+[cols="1,3", options="header"]
+|===
+| Switch | Behavior
+
+| Memory for your organization
+| When enabled (default), agents and workflows can read from and write to org memory for all users. When disabled, agents stop accessing org memory entirely, acting as an organization-wide kill switch. This setting overrides individual user preferences.
+
+// TODO: verify with engineering — confirm exact switch label, whether disabling prevents reads only or both reads and writes, and the user experience when this switch is off
+
+| Auto-learning
+| When enabled, AgentSpot automatically extracts reusable facts and instructions from completed agent sessions and surfaces them as candidate entries in org memory. You review each candidate and explicitly approve it before it is added. When disabled, only entries you manually add to org memory are stored.
+
+// TODO: verify with engineering — confirm exact switch label and whether auto-learning operates independently of the Memory for your organization switch
+|===
+
+Both switches are independent. Disabling Memory for your organization does not disable Auto-learning, and vice versa.
+
+When you change a switch, conversations that are already open follow the new setting from their next message.
+
+[CAUTION]
+====
+Disabling *Memory for your organization* removes org memory context from all agents and workflows for all users. Existing agents that rely on org memory context may produce inconsistent or less accurate results until the switch is re-enabled.
+====
+
+////
+NOTE TO WRITER: User consent for memory capture is mentioned in the agent memory research but not yet confirmed for org-level memory. Clarify with engineering whether consent applies at the org level or only at the user level.
+////
+
+=== Org links for shared chats
+
+The Org memory tab also includes an *Org links for shared chats* switch. When it is on, chat owners can let anyone in your organization read a shared chat through a link; only people the owner adds can collaborate in it. Sharing a chat with the organization also shares the chat's agent with everyone in the organization. Turn the switch off to block all org links.
+
+// TODO: verify with engineering — confirm the default state of this switch, and whether existing org links stop working immediately when it is turned off
+
+=== Auto-learning
+
+The Org memory page includes an *Auto-learning* toggle that, when enabled, automatically extracts reusable instructions from completed agent sessions.
+
+=== Updating org memory over time
+
+Org memory is not a one-time configuration.
+As your organization evolves, you can update facts and instructions directly in the UI.
+
+In addition, as your organization uses AgentSpot, the system can identify recurring facts and instructions from agent conversations and connected applications (such as Jira, Slack, and Confluence). These are surfaced as candidate entries for you to review and add to org memory. Only items you explicitly approve are added.
+
+=== Managing agents
+
+As an administrator, you have full visibility over all agents and workflows created within your organization, regardless of who owns them. You can share agents with teams, and if a user leaves the company, you can manage, edit, or reassign their agents and workflows.
+
+=== View agents in your organization
+
+To see all agents in your organization do the following:
+
+. Go to the *Discover* tab.
+. In the _Most used agents_ section, click *View all*.

@@ -1,0 +1,275 @@
+= Creating an Agent in AgentSpot
+:last_updated: Nov 30, 2026
+:linkattrs:
+:experimental:
+:page-aliases:
+:page-layout: default-agentspot-docs
+:description: Learn how to create an Agent in AgentSpot
+:jira: SCAL-336519, SCAL-336522, SCAL-344296, SCAL-344297
+
+[.lead]
+Build, test, and share your first AgentSpot Agent end-to-end.
+
+== Overview
+
+This guide is the full builder walkthrough. Deeper topics — writing instructions, managing sessions, file uploads, and sharing — have their own articles linked at each step.
+
+By the end you'll have a shared, tested Agent your team can use.
+
+== Prerequisites
+* You have connected to one or more connectors. While not mandatory, connectors provide more context to your agents and help them act for you, making your Agent more valuable.
+* You can answer in one sentence: "What job will this Agent do, for whom?"
+* (Recommended) You have 3–5 example questions a real user would ask.
+
+== Step 1: Plan the Agent
+
+Write these down before opening the builder.
+Agents with a clear, specific purpose are more useful and more likely to be adopted by your team.
+
+* *Name* — short and recognizable (e.g. `EMEA Pipeline Assistant`).
+* *Audience* — which team or group.
+* *Job* — one sentence.
+* *Out of scope* — what it explicitly will not do.
+* *Data it needs* — specific sources, tables, or worksheets.
+* *Skills it needs* — usually none for a first Agent.
+
+[#agent-components]
+=== Agent components
+
+When you create an Agent, AgentSpot builds and populates the following components automatically based on your prompt.
+You can review and adjust each one in the side panel.
+
+
+* *Instructions*: The core behavior definition for your Agent — its persona, mission, response rules, and guardrails. For example, instructions can prevent the Agent from drafting a message or making a tool call without your confirmation. Generated automatically; you can edit the instructions manually at any time.
+* *Skills*: Reusable knowledge your Agent can draw on (for example, how to format a document using your company template). Some skills are pre-populated. You can also add your own.
+* *Conversation starters*: Suggested prompts shown to users at the start of a chat. Generated automatically. You can edit them or add your own.
+* *Tools*: Functional capabilities such as web search or image generation.
+Added automatically; you can manually select or deselect tools as needed.
+* *Connectors*: The external applications your Agent connects to (for example, Google Calendar or Slack).
+Added automatically based on your prompt; you can manually add or remove connectors as needed. For a complete list of supported connectors, see xref:agentspot-connector-reference.adoc[].
+* *ThoughtSpot models*: Your organization's ThoughtSpot data models.
+Adding a model allows your Agent to work with large structured data sets — a key differentiator for AgentSpot.
+Some skills are pre-populated; you can add your own.
+* *Files*: documents you want your Agent to have in context to help you with your work. Supports documents, spreadsheets, PDF, and images (TXT, MD, PDF, DOCX, PPTX, XLSX, XLSM, CSV, TSV, JSON, YAML, HTML, XML, PNG, JPG, WEBP, GIF).
+
+[TIP]
+.Tips for writing effective prompts
+====
+AgentSpot builds your Agent automatically from a single prompt.
+A clear, specific prompt produces better results.
+
+A strong prompt includes:
+
+* *An objective*: What you want the Agent to do, in one sentence.
+* *Connectors*: The applications it should use (for example, "look through my Google Calendar and Slack").
+* *Expected output*: What a good response looks like.
+
+The following additions improve results further:
+
+* *Examples*: Provide examples of past work you want the Agent to replicate.
+This helps the Agent understand your preferred format, tone, and output more effectively than step-by-step instructions.
+* *Audience*: Describing the target audience helps the Agent adjust tone, length, and complexity.
+====
+
+== Step 2: Create a new Agent
+
+. On the AgentSpot home page, click *Create new Agent*.
+. In the prompt field, describe the Agent you want to build.
++
+AgentSpot automatically builds the Agent from your description, selecting the appropriate connectors, tools, skills, and generating instructions.
+The side panel opens as the Agent builds, showing each component as it is configured.
+. Review the components in the side panel and adjust as needed.
+For details on each component, see <<agent-components,Agent components>>.
+. Enter a name for your Agent and select an avatar.
+. (Optional) If your Agent will need to coordinate complex tasks at the same time, you can enable
+*Allow creating subagents* at the bottom of the right-hand panel in the the Agent builder. When enabled, your Agent can delegate parts of a task to specialized subagents that it coordinates at run time, rather than handling everything in a single Agent.
+. Click *Save Agent*.
+
+NOTE: After saving, AgentSpot exits the builder and opens your Agent with a set of suggested conversation starters.
+Test a few conversations before sharing — you can return to edit mode at any time and refine the instructions based on how the Agent performs.
+
+[#start-from-template]
+=== Starting from a template
+
+Instead of describing your Agent from scratch, you can start from a template.
+Templates are ready-made Agents for common jobs, grouped by function, such as Sales, Finance, or Chief of Staff.
+
+To start from a template, do the following:
+
+. On the AgentSpot home page, click a template idea card, or go to the *Discover* tab and open the template gallery.
+. Select the template you want.
++
+AgentSpot opens the Agent builder prefilled with the template's starting configuration, including its instructions and the categories of apps it needs.
+. If the template needs apps that are not connected yet, AgentSpot walks you through connecting them.
+For details, see <<connect-during-build,Connecting apps while you build>>.
+. Review the components in the side panel and adjust as needed.
+. Click *Save Agent*.
+
+TIP: You can also ask Scout to build an Agent for you.
+Scout opens the Agent builder with your request filled in but not sent, so you can review it before you start.
+
+// SOURCE: SCAL-337288
+// TODO: verify with engineering — confirm the label of the template gallery entry point on the Discover tab
+
+== Step 3: Share the Agent
+
+Powerful agents should be shared! Sharing agents allows others in your organization to leverage the skillset of your Agent, and prevents “AI silos”, where every contributor creates similar agents that won't all behave in the exact same way, potentially creating confusion in the organization.
+
+.To share your agent in your organization, do the following:
+
+. From the *My workspace* tab, click the agent you want to share.
+. In the upper-right corner of the agent window, click *Share agent*.
+. In the Share window, do the following:
+.. In the *Add people, or invite by email…* field, find the people to share with. If a teammate is not in AgentSpot yet, type their email address to invite them.
+.. To share with everyone in your organization instead, turn on the *Share with everyone at my organization* switch.
+.. Choose whether the user(s) can *use* (default) or *edit* the agent.
+.. Click *Save changes* (or *Save changes and invite* when you have added email invitations).
++
+The agent you shared now appears under the *My workspace* tab for the people you shared it with. Pending email invitations are listed under *Invited*, where you can resend or revoke them.
++
+To send someone a link to the agent, click *Copy link* at the bottom left of the share dialog. If the agent isn't shared with anyone yet, AgentSpot warns you that the link won't open for others until you share it.
+
+[NOTE]
+====
+Invited teammates get the agent once they accept the invitation and sign in to AgentSpot.
+====
+
+[#connecting-applications]
+== Connecting applications
+
+To provide value, agents require context and the ability to act.
+When an Agent needs data or actions from an external application, such as a CRM, email, calendar, or cloud storage app, AgentSpot helps you connect it while you build.
+
+// SOURCE: SCAL-336519, SCAL-336522
+
+[#connect-during-build]
+=== Connecting apps while you build
+
+You don't need to set up apps in Admin Settings before you build.
+When you build an Agent from a template or from a request to Scout, AgentSpot checks which apps the Agent needs.
+If an app is not connected yet, the builder pauses and walks you through connecting it, then continues where it left off.
+
+If every app the Agent needs is already connected, the builder skips this step.
+
+// TODO: verify with engineering — confirm whether the same flow runs when you build from your own prompt with *Create new Agent*
+
+What you see depends on your privileges:
+
+[cols="1,3", options="header"]
+|===
+| Privilege | What happens
+
+| *Can manage AgentSpot*
+| You add the app to your organization and connect your own account in one flow, without leaving the builder.
+
+| *Can access AgentSpot*
+| AgentSpot tells you that an administrator needs to add the app.
+The build continues with the apps that are available to you.
+|===
+
+==== Connecting an app as an administrator
+
+When the builder asks you to connect an app, do the following:
+
+. If more than one app can fill the need, choose the app you want.
+For details, see <<choose-app-for-category,Choosing an app for a connector category>>.
+. Add the app to your organization.
++
+If AgentSpot already knows the app's settings, such as its MCP server URL or OAuth client, it fills them in and skips this screen.
+Otherwise, AgentSpot asks for the values the app requires, such as the *Server URL* and *Client ID*, with any values the connector catalog already includes filled in.
+For what each value is and where to find it, see xref:agentspot-connector-setup.adoc#values-to-collect[Values to collect].
+. Sign in to the app and approve the requested permissions.
++
+The builder continues automatically.
+
+If the Agent needs more than one app, AgentSpot shows them one at a time, in the order the build needs them.
+
+An app you add this way is shared with everyone in your organization, and AgentSpot remembers it, so later builds do not ask for it again.
+For details, see xref:agentspot-admin.adoc#sharing-connectors[Sharing a connector with your organization].
+
+NOTE: Some apps, such as Salesforce and Slack, need setup in the app itself before AgentSpot can connect to them.
+For the steps, see xref:agentspot-connector-setup.adoc[].
+
+NOTE: You can't add a custom connector from the builder.
+To add one, go to image:settings-agent-spot.svg[10,Admin Settings] *Admin Settings* > *Connectors*.
+For details, see xref:agentspot-admin.adoc#managing-connectors[Adding a connector].
+
+// SOURCE: SCAL-344295, SCAL-344296
+
+[#finish-skipped-connection]
+==== If an app can't be connected
+
+If adding the app or signing in to it fails, or you skip it, AgentSpot does not stop the build.
+It moves on to the next app the Agent needs and finishes building the Agent.
+
+The parts of the Agent that depend on the missing app are marked as unavailable or incomplete, so you can see what is left to finish.
+To finish them later, open the Agent, click *Edit Agent*, and connect the app from its setup prompt in the side panel.
+
+// TODO: verify with engineering — confirm how an incomplete capability is labeled in the builder, and the exact steps to connect the app later
+
+[#choose-app-for-category]
+=== Choosing an app for a connector category
+
+Some agents, especially those built from a template, need a category of app, such as a CRM or email, rather than one specific app.
+When more than one app can fill that category, AgentSpot asks you which one to use instead of picking one for you.
+
+* The list shows only apps that AgentSpot has a connector for.
+* The apps the template suggests appear first.
+Other matching apps from your organization's connector catalog are also available.
+* If only one app matches the category, AgentSpot selects it for you.
+* You choose one app for each category.
+
+The connector cards and setup steps in the Agent builder are grouped by category.
+
+// SOURCE: SCAL-344297
+
+=== Connecting your account to an Agent's apps
+
+When you use an Agent that relies on an app you have not connected to, AgentSpot prompts you to connect.
+
+. *Identify requirements*: The Agent interface indicates if an application is not yet connected.
+. *Authenticate*: Click *Connect*.
+. *Authorize*: Complete the authentication flow in the pop-up window to grant AgentSpot access.
+. Once connected, the Agent can search for context and perform tasks such as creating tickets or updating records.
+
+== Managing your agents
+When you find a useful Agent in the library, you must decide how to keep it:
+
+[cols="1,2,2", options="header"]
+|===
+| Action | Description | Best For...
+| *Save to team* | Bookmarks the shared Agent. Updates made by the owner are reflected automatically. | Users who want to use the Agent as-is and receive future improvements.
+
+|===
+
+Once set up, your agents are available from the AgentSpot home page.
+
+For details on how to use an Agent, see xref:agentspot-use-agent.adoc[].
+
+== Editing your Agent
+After you create your Agent, you can go back and edit it at any time.
+
+To edit your Agent, do the following:
+
+. From the AgentSpot home page, click your Agent to open it.
+. In the upper-right portion of the page, click *Edit Agent*.
+. Make any changes needed by either describing it or by making changes to the right-hand panel.
+. When you are done, save your changes by clicking *Save Changes*.
+
+If saving would remove a large part of your agent, the *This save removes a lot* window names what would be removed.  AgentSpot asks when the instructions would shrink by more than 25% (and by at least 200 characters), or when a connector, tool, ThoughtSpot model, or knowledge file would be removed. Review the list, then click *Save anyway* to save, or cancel to keep editing. This protects you from an edit in the builder conversation unexpectedly replacing your instructions.
+
+== Troubleshooting
+
+[cols="1,2",options="header"]
+|===
+|Symptom |What to try
+
+|Confident but wrong answers.
+|Switch the Agent edit mode to tighten instructions ("only answer from attached data").
+
+|Formatting instructions are ignored.
+|Move formatting to the top of the prompt; shorten the overall instructions.
+
+|Agent answers out-of-scope questions.
+|Add an explicit *What not to do* section naming the topics and re-test.
+|===

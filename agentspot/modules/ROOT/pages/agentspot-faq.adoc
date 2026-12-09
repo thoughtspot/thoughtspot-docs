@@ -1,0 +1,226 @@
+= Frequently asked questions about AgentSpot
+:last_updated: Nov 30, 2026
+:linkattrs:
+:experimental:
+:page-aliases:
+:page-layout: default-agentspot-docs
+:description: Answers to the most common questions about AgentSpot
+:jira: SCAL-335241, SCAL-338099, SCAL-343181
+
+[.lead]
+Get answers to the most common questions about AgentSpot.
+
+== Connectors
+
+[.faq]
+--
+Can we add the [X] MCP connector?::
+If the tool has an MCP Server, an AgentSpot admin can add it.
+If the tool does not have an MCP Server, Please fill a connector request https://community.thoughtspot.com/s/login/?ec=302&startURL=%2Fs%2Fideas[here^].
+
+My Agent does not connect to <connector xyz>::
+Ensure that:
+. You have signed in to the connector by doing the following:
+.. Click your user menu in the upper-right corner of AgentSpot
+.. Click *Connectors*.
+.. Find your connector, click *Connect* and sign in.
+your Agent has been configured to access that connector (Agent > Edit > Connector > select connector <xyz>
+. Your Agent has been configured to access that connector, by doing the following:
+. Open your Agent, click *Edit Agent*, then click the pencil icon next to Connectors.
+. Select a connector and click Save changes.
+--
+
+== Building agents
+
+[.faq]
+--
+I gave the Agent instructions or corrections during a conversation, but they're gone the next time I open the Agent. Why?::
+Instructions you type in a conversation are not saved to the Agent's configuration. They only apply to that session, or can update the Agent or user memory.
++
+To make a change permanent, go to Edit mode and update the Instructions there. You can tell the Agent in the builder what you want to change, and it will update the instructions for you.
++
+TIP: If you find yourself correcting the Agent in use mode, copy that correction and paste it into Edit mode in the builder to ensure it is committed to memory.
+--
+
+== Using agents
+
+[.faq]
+--
+Can I duplicate an existing Agent to use as a starting point for my own?::
+Copying an Agent is not yet supported. Instead, you must open the Agent you want to base yours on, copy its instructions in the builder, create a new Agent, and paste those instructions as a starting point. The fastest way to do this, is if the Agent owner shares the instructions with you directly.
+
+I built an Agent. How do I put it on a schedule?::
+Agents can't be directly scheduled. Workflows are designed for that.
++
+The fastest way to convert an existing Agent is the following:
+
+. In a chat with your Agent, ask: "Create instructions for me to build a Workflow in AgentSpot that runs this Agent's task on a [daily/weekly/etc.] schedule."
+. Copy the instructions it produces.
+. Create a new Workflow in AgentSpot and paste those instructions to guide the Workflow builder.
++
+NOTE: you cannot invoke an existing Agent directly inside a Workflow today — the Workflow must contain its own instructions.
+
+Can I expose my AgentSpot Agent as a Slack bot so users can interact with it without opening AgentSpot?::
+Yes. Here's how to install Slack integration:
+
+. Build your Agent in AgentSpot as normal.
+. Invite AgentSpot to the public channel you’d like to interact with this Agent in. You can do that by simply typing “@AgentSpot” in that Slack channel.
+. Ask an AgentSpot admin to bind your Agent to that specific Slack public channel. This will ensure that questions addressed to @AgentSpot in that channel are answered by the Agent of your choice.
++
+Users can then @AgentSpot in that channel to interact with your Agent.
++
+Access rules carry over. Only users who already have access to the Agent in AgentSpot can use it via Slack.
++
+NOTE: Direct messages and private channels are currently not supporated. Slash (/) command bridges (For example: /nda-review) are also not yet supported.
+
+How do I share an Agent with my teammates?::
+Open the Agent → click Share → enter your teammates' email addresses. There are no groups in AgentSpot, so you must share with each person individually. Users you share with will receive an email notification.
+
+Can an agent automatically use a document stored in SharePoint, or do I need to point it there myself?::
+Reference the document by name in the agent's instructions and tell the agent to use it; the agent will read from it whenever it runs, and can also write back to it if instructed to.
+--
+
+== Workflows
+
+[.faq]
+--
+When should I use an Agent, and when should I use a Workflow?::
+Use agents to have live conversations and iterate. Use Workflows whenever you want to schedule tasks.
++
+You cannot invoke an existing Agent in a Workflow, but you can go to that Agent and tell it you want to create a repeatable Workflow out of what it's doing, and then paste its instructions in the Workflow builder.
+
+I'm having trouble with Workflows — scheduling, viewing step details, editing inputs, or the chat is greyed out.::
+Editing inputs directly is intentionally restricted. Each step's output must closely lead into the next step's input, so the Workflow builder Agent controls inputs holistically. You can change inputs by chatting with the builder.
+
+Can users see intermediate Workflow outputs?::
+Not fully. Only some input/output JSON exists.
+--
+
+== Apps
+
+[.faq]
+--
+Publishing and sharing an App::
+Once the Agent builds an App and is shown in preview, you can choose to publish those changes so they’re saved. Note that publishing an App will only allow view access for people you’ve explicitly shared the App with. The first time you publish your App, no one else sees it until you share it.
+
+How does access control work?::
+Every App inherits the access rules on your sources. ThoughtSpot Models honor your instance's row-level security and permissions. Unstructured connectors (Salesforce, Slack, Jira, Google Workspace) authenticate per user using OAuth. Each user opening the same App sees a different, correctly-scoped version.
+
+What kinds of blocks can be inside an App?::
+Apps combine data nodes (charts, KPIs, tables fetched live from your sources) and Agent nodes (LLM-generated summary blocks that interpret the data). The Agent picks which block types fit the prompt.
+
+Which connectors are supported?::
+AgentSpot shares connectors across Agents, Workflows and Apps. For a complete list of supported connectors, see xref:agentspot-connector-reference.adoc[].
+
+Can I edit an App after it's built?::
+Yes. Every App can be reopened in the builder. Chat with the Agent to add sections, change styles, adjust scope, or fix issues.
+
+Are Apps available only in AgentSpot?::
+Yes. Apps are only in AgentSpot, and they can connect to ThoughtSpot models.
+
+How can I use CSV data to create Apps?::
+This is not possible, currently. An simple workaround is to upload it to Google Sheets and use the Google Drive connector to fetch the data.
+
+Can an app trigger actions like sending emails or posting to Slack/Teams, or is that only available in workflows?::
+Yes, apps can include action buttons tied to specific records (for example, the worst-performing items) that trigger actions such as sending an email, posting to a Slack or Teams channel, or creating a ticket in a tool like Jira, as long as that destination application is connected.
+
+Can an app write data back to a data warehouse like Snowflake, not just a local file?::
+Yes, as long as a connector or MCP integration is available for that destination, an app can be set up to write back to it, such as a database like Snowflake.
+
+How is data stored on the backend when an app writes back updates, such as changes made during a review?::
+A simple option is writing back to a CSV file: each update records the change made, who made it, and a timestamp, and the app always pulls the latest value for a given record from that file.
+--
+
+== Admin center
+
+[.faq]
+--
+I've had AgentSpot enabled on my instance but I can't find where to grant users access or the AgentSpot link isn't showing in the nav.::
+
+AgentSpot roles should appear in Admin > Roles in ThoughtSpot. Assign the relevant role to your users there.
+
+AgentSpot can't be accessed using SSO on my instance. Do users need separate accounts?::
+SSO for AgentSpot is not yet supported on all instance configurations. On affected instances, users will need to sign in with basic authentication. Contact {support-url} if you need help setting this up.
+
+What does an Agent "user" mean in the admin usage dashboard? - Is it a person who has added the Agent to their team or had a conversation? Does having a conversation add it to a team by default?::
+
+It represents the total number of users who had a conversation with the Agent. They need not have saved it to their team to be counted there.
+--
+
+== Guardrails and permissions
+
+[.faq]
+--
+Are guardrails only instruction-based today?::
+Beyond instructions, admins can configure tool-level permissions per connector in staging. For example: Disabling Jira ticket creation. This is intended to prevent destructive actions caused by hallucinations.
+
+Can permissions be controlled granularly?::
+Yes. Controls apply to every tool within every connection.
+
+Can admins assign credit limits per user?::
+Not currently.
+--
+
+== Auditability and privacy
+
+[.faq]
+--
+What does the audit log show?::
+Tool-call events, such as Slack authorization or replies posted. It can be filtered by date and exported as CSV.
+
+Does the audit log include prompts, inputs, and outputs?::
+Not currently. Full replay and input/output visibility are not currently possible.
+
+Does Agent data go to the LLM?::
+Yes. There is no masking or filtering layer in place before data is sent to the LLM.
+
+Is customer data used to train LLMs?::
+No. Enterprise-plan data is not used for LLM training.
+
+How long are conversations retained?::
+One year, by default.
+
+Are chats shared when an Agent is shared?::
+No. Sharing an Agent doesn't share your chats with it.
+Sharing works the other way: when you share a chat, the people you add also get access to the chat's Agent so they can open the conversation.
+For details, see xref:agentspot-use-agent.adoc#share-chat[Share a chat with teammates].
+
+Can I share a chat with someone outside my organization?::
+No. You can share a chat only with people in your organization.
+
+Whose data access does the Agent use in a shared chat?::
+The Agent answers each question with the connected accounts and data access of the person who asked it.
+Everyone in the chat can read every answer, including the tool data behind it.
+--
+
+== Billing and credits
+
+[.faq]
+--
+Is billing per Agent or per conversation?::
+Per conversation. One continuing chat within 24 hours uses one credit.
+
+If I have three independent chats with the same Agent, how many credits are used?::
+Three credits.
+
+Who uses credits in a shared chat?::
+Each answer uses the credits of the person who asked the question.
+// TODO: verify with engineering — confirm how the 24-hour credit window applies when several people ask questions in the same shared chat.
+--
+
+== Spotter
+
+[.faq]
+--
+Can AgentSpot use ThoughtSpot data models if the customer is still on Spotter 2?::
+For Agents and Workflows, Spotter 2 is supported. Apps, however, require Spotter 3 for query resolution.
+
+Can AgentSpot send filtered Liveboard PDFs to 100 clients on a schedule?::
+Not currently. AgentSpot does not have Liveboard-level understanding. It works with data models.
+
+// Is there a workaround?::
+// The SpotterCode connector may be able to help, but it was described as complex and not something to encourage broadly.
+
+// Can ThoughtSpot handle the scheduled PDF use case?::
+//This should be possible by saving the filter combination as a personalized view and referring to that personalized view while creating the schedule.
+--
