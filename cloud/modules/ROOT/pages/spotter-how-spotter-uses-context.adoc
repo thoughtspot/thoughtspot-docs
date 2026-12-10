@@ -1,6 +1,6 @@
 = How Spotter uses context
 :author: Naomi
-:page-last_updated: Nov 4, 2026
+:page-last_updated: Dec 9, 2026
 :idprefix:
 :idseparator: -
 :!example-caption:
@@ -8,15 +8,26 @@
 :page-layout: default-agentspot-no-index-wide
 :linkattrs:
 :experimental:
-:description:
-:jira: SCAL-344816
+:description: This page shows what Spotter fetches and how it turns it into an answer.
+:jira: SCAL-344816, SCAL-357250
 
 Every Spotter answer is built from four kinds of context: instructions that set behavior, data model semantics that give the data meaning, memory that establishes how your business answers, and external context from the sources your admin has connected. This page shows what Spotter fetches and how it turns it into an answer.
 
 == What Spotter assembles before it answers
 
-[.bordered]
-image::spotter-context-picture.png[Three tiers: the question flows into the Spotter agent which fetches, plans and executes to produce the answer; below it the four blocks the agent draws on; below that the Liveboards and conversations memory learns from]
+
+.Row-level and column-level security sit under all of it and are never context
+====
+*User asks:* "What was our churn last quarter?"
+
+*Spotter* fetches context, plans the query, runs it under the user's security, and answers.
+
+* *Behavior*: Spotter instructions, Analyst instructions. Always applied.
+* *Meaning*: Synonyms, AI Context. Always in scope.
+* *Logic: the Ontology*: Fetched by relevance (Business definitions, Metrics, Answer plans, Data guides, Agent instructions).
+* *Logic: personal memory*: Profile always, preferences by relevance. One user only.
+* *Knowledge*: Slack, Confluence, SharePoint, over connectors.
+====
 
 [options="header"]
 |===
@@ -24,11 +35,13 @@ image::spotter-context-picture.png[Three tiers: the question flows into the Spot
 
 | **Behavior** | Spotter instructions, Analyst instructions | How should the agent act, for everyone? Tone, format defaults, what to decline, what to always add | Always, on every answer
 | **Meaning** | Column synonyms, column AI Context, other Model metadata | What is this column, and how are its values written? | Always in scope; used to pick the right columns for the words in the question
-| **Logic** | Data model memory, personal memory | How does this business answer this question? Definitions, filters, steps, and what Spotter knows about you | Fetched by relevance, per question
-| **Knowledge** | Connected sources such as Slack, Confluence, SharePoint | What does this question need that lives outside ThoughtSpot? | Searched by relevance, like memory, across the sources an admin has connected
+| **Logic** | The Ontology (business definitions, metrics, answer plans, data guides, agent instructions) and personal memory | How does this business answer this question? Definitions, filters, steps, and what Spotter knows about you | Fetched by relevance, per question
+| **Knowledge** | Connected sources such as Slack, Confluence, SharePoint | What does this question need that lives outside ThoughtSpot? | Searched by relevance, like the Ontology, across the sources an admin has connected
 |===
 
-Memory learns from Liveboards and conversations. Row-level and column-level security sit underneath all four kinds and are never context.
+Agent instructions in the Ontology do the same job as Spotter instructions, for one data model or analyst. See xref:spotter-ontology-types.adoc[Ontology types].
+
+The Ontology learns from Liveboards, conversations and Self-learning suggestions. Row-level and column-level security sit underneath all four kinds and are never context.
 
 == Walkthrough: One question, step by step
 
@@ -245,6 +258,49 @@ Memory learns from Liveboards and conversations. Row-level and column-level secu
 
 </div>
 ++++
+
+[#the-same-steps-in-text]
+=== The same steps in text
+
+[cols="1,1",options="header"]
+|===
+| Step | What happens
+
+| 1. Priya asks
+| The question goes to the agent. Nothing is fetched yet
+
+| 2. Spotter instructions
+| The prompt opens with the question. Every Spotter instruction loads next, whatever the question: tone, a required closing line, a guardrail
+
+| 3. Data model semantics
+| Only the columns that match "churn" and "last quarter" enter the prompt, with their synonyms and AI Context
+
+| 4. Ontology: agent instructions for every question
+| An agent instruction that applies to every question loads whatever is asked: never name individual accounts. It holds even if Priya asks otherwise
+
+| 5. Ontology: searched for churn
+| Spotter searches the rest of the Ontology and finds one item of each type: the definition of churn, the Churned ARR metric, the answer plan for this question and the data guide on counting logos
+
+| 6. Personal memory
+| Priya's profile is always sent, and it puts her in EMEA. Of her preferences, only the chart preference fits this question
+
+| 7. External context
+| A Confluence page on the Q2 renewal calendar is fetched over MCP. Slack and SharePoint have nothing relevant
+
+| 8. The agent plans, the semantic layer generates the query
+| The agent follows the answer plan: churn plus downgrades, EMEA, by month, logos counted by distinct account. The semantic layer validates the plan, applies row and column security, and generates the query. The LLM never writes SQL
+
+| 9. Sent to the warehouse
+| The warehouse runs the query. Three raw rows come back
+
+| 10. The agent analyzes the data
+| The agent reads the rows against the prompt: the heaviest month, logos lost without naming accounts, and how Priya wants it shown
+
+| 11. Response delivered
+| Headline number first, the chart she prefers, logos lost with no account named, and the required closing
+|===
+
+TIP: Ask Spotter _"What do you know about this data model?"_ to see what it would use: data model context first, then the Ontology by type, then your personal memory in its own section.
 
 === Next
 

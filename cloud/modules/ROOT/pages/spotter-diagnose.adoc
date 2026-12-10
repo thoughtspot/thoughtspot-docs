@@ -1,12 +1,12 @@
 = Diagnose problems with Spotter
-:page-last_updated: Aug 13, 2026
+:page-last_updated: Dec 9, 2026
 :author: Naomi
 :linkattrs:
 :experimental:
 :description: Diagnosis is a conversation: ask Spotter where it's confused, fix what it flags, and re-run until the answers come back clean.
-:jira: SCAL-331062
+:jira: SCAL-331062, SCAL-357250
 
-Spotter can tell you what it doesn't understand about your data model — before your users find out. Diagnosis is a conversation: ask Spotter where it's confused, fix what it flags, and re-run until the answers come back clean. Run this after optimizing your data model and generating AI context, and before adding memory or instructions.
+Spotter can tell you what it does not understand about your data model before your users find out. Diagnosis is a conversation: ask Spotter where it is confused, fix what it flags, and re-run until the answers come back clean. Run this after optimizing your data model and generating AI Context, and before you build the Ontology.
 
 ++++
 <br>
@@ -28,11 +28,10 @@ Spotter can tell you what it doesn't understand about your data model — before
 
 Fixes land in one of two places.
 
-**Single-column issues** — an unclear meaning, missing values context, a bad name — belong in the data model.
+* *Single-column issues* (an unclear meaning, missing values context, a bad name) belong in the data model.
+* *Cross-column guidance* (which date column to use for an analysis, KPI hierarchy, business definitions) can go straight into the Ontology from the chat.
 
-**Cross-column guidance** — which date column to use for an analysis, KPI hierarchy, business definitions — can go straight into memory from the conversation.
-
-== Step 1 — Diagnose the whole Model
+== Step 1: Diagnose the whole Model
 
 Start broad. In a Spotter conversation on your data model, ask:
 
@@ -40,25 +39,41 @@ Start broad. In a Spotter conversation on your data model, ask:
 
 Spotter returns ambiguous columns, conflicting signals between columns, and places where context is missing. This is your fix list.
 
-== Step 2 — Narrow the diagnosis
+== Step 2: Narrow the diagnosis
 
 The whole-model prompt finds general gaps. To find the gaps that matter for *your* use cases, narrow the diagnosis to the analyses your users will actually run. Use the questions you collected during xref:spotter-usecase-discovery.adoc[Usecase discovery].
 
 [options="header"]
 |===
 | Diagnostic angle | Ask Spotter | What it surfaces
-| **A specific analysis area** | *"What do you understand about pipeline analysis based on this data model? Which columns would you use, and where are you unsure?"* | Whether Spotter's mental model of a topic matches yours — wrong column choices, missing measures
-| **Confusing columns** | *"Which columns have names or descriptions you could interpret more than one way? List the possible interpretations."* | Ambiguous naming — for example, does `Close Date` mean deal close or fiscal close?
-| **Value overlaps** | *"Which columns contain overlapping or similar values? Where could you pick the wrong column when filtering?"* | The same value living in two columns — for example, "Closed" in both `Stage` and `Status`, region names in both `Territory` and `Sales Region`
-| **Metric definitions** | *"How would you calculate win rate from this Model? What definition are you assuming?"* | Assumed formulas that don't match your business definition — fix rigid formulas in the Model itself
-| **Date ambiguity** | *"If I ask for revenue by month, which date column do you use and why?"* | Multiple date columns competing for the same query
+
+
+| A specific analysis area
+| "What do you understand about pipeline analysis based on this data model? Which columns would you use, and where are you unsure?"
+| Whether Spotter's mental model of a topic matches yours: wrong column choices, missing measures
+
+| Confusing columns
+| "Which columns have names or descriptions you could interpret more than one way? List the possible interpretations."
+| Ambiguous naming. For example, does Close Date mean deal close or fiscal close?
+
+| Value overlaps
+| "Which columns contain overlapping or similar values? Where could you pick the wrong column when filtering?"
+| The same value in two columns, for example "Closed" in both Stage and Status
+
+| Metric definitions
+| "How would you calculate win rate from this Model? What definition are you assuming?"
+| Assumed formulas that do not match your business definition
+
+| Date ambiguity
+| "If I ask for revenue by month, which date column do you use and why?"
+| Multiple date columns competing for the same query
 |===
 
 Run the analysis-area prompt once per use case you identified in discovery — pipeline, forecasting, team performance, whatever your target team asked for.
 
-== Step 3 — Fix what Spotter flags
+== Step 3: Fix what Spotter flags
 
-NOTE: **Spotter can't fix the data model itself.** It diagnoses and drafts suggestions, but Model-level changes — AI context, names, synonyms, formulas — you apply yourself. What Spotter *can* apply directly is memory: correct it in the conversation and ask Spotter to remember.
+NOTE: **Spotter can't fix the data model itself.** It diagnoses and drafts suggestions, but Model-level changes ( AI context, names, synonyms, formulas) you apply yourself. What Spotter *can* apply directly is Ontology: correct it in the chat and ask Spotter to remember.
 
 Route each flag to the right fix:
 
@@ -66,45 +81,45 @@ Route each flag to the right fix:
 |===
 | What Spotter flags | Fix in | How
 | Ambiguous column name or unclear meaning | **AI context** (Model) | Keep it scoped to that one column: what it represents, the kind of values it holds, when to use it. ~200 characters, written as instructions to the AI
-| Which column to use for an analysis — competing date columns, KPIs, column hierarchy | **Memory** (conversation) | Correct it in the conversation and ask Spotter to remember — for example, tell it which date column wins for revenue queries
-| Value overlap between columns | **AI context + Memory** | Both layers. First, AI context on each column stating clearly what it's used for, so overlapping values don't cause misreads. If column context alone isn't enough, add memory definitions for how to perform each specific analysis — *"For pipeline progression, use `Stage`; for open/closed filtering, use `Status`"*
-| Business definition Spotter gets wrong | **Memory** (conversation) | Give the correct definition in the conversation
+| Which column to use for an analysis — competing date columns, KPIs, column hierarchy | **Ontology** (chat) | Correct it in the chat and ask Spotter to remember. Spotter saves it as an agent instruction, for example, "For revenue questions, use Close Date"
+| Value overlap between columns | **AI context + Ontology** | First, AI context on each column stating clearly what it's used for, so overlapping values don't cause misreads. If column context alone isn't enough, add an agent instruction for each analysis: *"For pipeline progression, use `Stage`; for open/closed filtering, use `Status`"*
+| Business definition Spotter gets wrong | **Ontology** (chat) | Give the correct definition in the chat. Spotter saves it as a business definition
 | Term your team uses that the Model doesn't | **Synonym** (Model) | Add it on the column
 | Wrong or assumed formula | **Formula** (Model) | Define it once in the data model
 |===
 
-The dividing line: **AI context is a static description of one column — memory holds the conditions.**
+The dividing line: **AI context is a static description of one column. The Ontology holds the conditions.**
 
-If the fix describes what one column means or how it's modeled — *"`Opportunity Close Date` is the closure date for any deal won or lost"* — it's AI context. (Don't list sample values; Spotter already sees those.)
+If the fix describes what one column means or how it's modeled (*"`Opportunity Close Date` is the closure date for any deal won or lost"*), it is AI context. Do not list sample values; Spotter already sees those.
 
-If it's a business definition, or a rule that depends on conditions and can't be pinned to a single column, write it in memory — *"For open deals, forecast with `Expected Close Date`; once a deal is closed, report on `Actual Close Date`."* A conditional rule like that doesn't fit either column's context without misleading the other analysis.
+If it's a business definition, or a rule that depends on conditions and cannot be pinned to a single column, save it to the Ontology. *"For open deals, forecast with `Expected Close Date`; once a deal is closed, report on `Actual Close Date`"* becomes an agent instruction.
 
 === Writing the AI context fixes
 
 We recommend you write AI context yourself, based on what the diagnosis surfaced. You know the business meaning, and the diagnosis tells you exactly what to clarify.
 
-You can also have Spotter draft it for you — but resolve the confusion in the conversation first, then ask for the draft:
+You can also have Spotter draft it for you. Resolve the confusion in the chat first, then ask for the draft:
 
-> *"The `Opportunity Close Date` is the closure date for any deal won or lost. The `Booked Contract Opp Date` is for opportunities we've booked — the legal date of signing the contract. Draft AI context for both columns."*
+> *"The `Opportunity Close Date` is the closure date for any deal won or lost. The `Booked Contract Opp Date` is for opportunities we've booked — the legal date of signing the contract. Draft AI Context for both columns."*
 
-Review the draft before saving it to the Model — it's a starting point, not a final answer.
+Review the draft before saving it to the Model.
 
-== Step 4 — Re-run until clean
+== Step 4: Re-run until clean
 
 The Model is ready when:
 
-----
-✓ The whole-model prompt returns no significant confusion.
-✓ Analysis-area prompts describe each use case the way your team would.
-✓ Metric prompts return your definitions, not assumptions.
-----
+* The whole-model prompt returns no significant confusion.
+* Analysis-area prompts describe each use case the way your team would.
+* Metric prompts return your definitions, not assumptions.
 
-If you're still correcting the same things after two or three passes, the issue is structural — go back to xref:spotter-model.adoc[Optimize your data model] rather than adding more context.
+
+If you're still correcting the same things after two or three passes, the issue is structural. Go back to xref:spotter-model.adoc[Optimize your data model] rather than adding more context.
 
 '''
 > **Related information**
 >
+> * xref:spotter-where-to-write-context.adoc[Where to write context]
 > * xref:spotter-instructions.adoc[Spotter instructions]
-> * xref:spotter-liveboard-learn.adoc[Add memory from Liveboards].
+> * xref:spotter-liveboard-learn.adoc[Learn from Liveboards].
 
 //*For diagnosing issues after Spotter is live — wrong answers, inconsistent results, wrong columns selected — see [Best practices](URL-TBD).*

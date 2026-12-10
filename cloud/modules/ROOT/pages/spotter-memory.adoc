@@ -1,67 +1,149 @@
-= Spotter memory
-:page-last_updated: Sep 1, 2026
+= Ontology
+:page-last_updated: Dec 9, 2026
 :author: Naomi
 :page-layout: default-cloud-spotter-3
 :linkattrs:
 :experimental:
-:jira: SCAL-300551, SCAL-308946, SCAL-335934, SCAL-327254
+:jira: SCAL-300551, SCAL-308946, SCAL-335934, SCAL-327254, SCAL-357250
 :description: Memory is the new AI-generated context that Spotter uses when answering questions.
 
-== What is memory?
+The Ontology is the shared context Spotter uses to answer questions on a data model or an analyst: what your business words mean, how your metrics are calculated, how recurring questions are answered, what is true about the data, and how Spotter should act. Spotter builds it for you from Liveboards and conversations, and you review and edit it.
 
-Every agent-- whether it's helping you analyze sales data, answer a business question, or plan a workflow-- needs context to do its job well.
+[#what-the-ontology-is]
+== What the Ontology is
 
-The human brain works this way naturally. Over time, it accumulates knowledge from experience, remembers what has worked before, and builds intuition about how to approach familiar problems. The more context it holds, the better its judgment becomes.
+Think of a skilled analyst joining your team. On day one, they are capable but general. Over time, they learn how your business defines revenue, which metrics leadership tracks, and the steps your team follows to answer recurring questions. The Ontology is where Spotter keeps that knowledge, so every user on the data model gets the same, consistent answer without re-explaining the business.
 
-Memory gives any agent this same ability. It is the context you build into an agent through your interactions and the knowledge you add to it. The agent accumulates what it learns, applies it the next time it is relevant, and keeps improving as you continue to use it.
+Personal memory is separate. It holds what Spotter knows about one user, applies to that user only, and is not part of the Ontology. See xref:spotter-personal-memory.adoc[Personal memory].
 
-== What is Spotter memory?
+[#the-five-types]
+== The five types
 
-Think of a skilled analyst joining your team. On day one, they are capable but general. Over time, they learn how your business defines revenue, which metrics your leadership tracks, and the steps your team follows to answer recurring questions reliably. They remember what worked, build on it, and stop re-deriving answers they have already reached.
+Every item in the Ontology has one type. The type decides when Spotter uses it.
 
-Spotter memory works the same way. It is the context Spotter builds about your data and your business — so it can give accurate, consistent answers without you having to re-explain your data model every session.
+[cols="1,1,1",options="header"]
+|===
+| Type | Holds | Example
 
-IMPORTANT: In the future, all coaching workflows will move to the memory format. For now, memory is additive; your existing reference questions, business terms, and instructions are not affected and continue to work exactly as before.
+| Business definitions
+| What a word, value, segment or period means
+| "Open opportunities" excludes Closed Won, Dead, Renewed, Churned and Closed
 
-== How to add memory to Spotter
+| Metrics
+| A named calculation with one formula, synonyms and a unit
+| Hit Rate % = Won ÷ (Won + Lost and Cancelled) × 100
 
-There are three ways to add memory to Spotter:
+| Answer plans
+| The steps to answer one recurring question
+| "What is ARR for the last 5 years?": sum ARR by fiscal year, last 5 years, column chart
 
-xref:spotter-liveboard-learn.adoc[Learning from Liveboards]:: Add a trusted Liveboard as a memory source. Spotter analyzes the charts to learn how to work with your data model -- the correct columns, values, and formulas needed to answer similar questions.
+| Data guides
+| Facts about the data: what one row is, coverage, freshness
+| "Data has a 2-week lag."
 
-xref:spotter-conversation-learn.adoc[Learning from conversation]:: When you define or correct something during a Spotter conversation, that context is saved as memory and applied to future questions on the same data model.
+| Agent instructions
+| How Spotter should act on this data model or analyst
+| "If someone asks about bugs without a team, ask which team."
+|===
 
-xref:snowflake-semantic-integration.adoc#spotter-memory[Importing from Snowflake semantic views] [.badge.badge-early-access]#Early Access#:: When you import a Snowflake semantic view, ThoughtSpot can translate its verified queries and SQL generation instructions into memory on the resulting Model.
+For each type with examples, and the graph that links them, see xref:spotter-ontology-types.adoc[Ontology types].
 
-Users with *Can manage Spotter* privileges can manage memory across the data models they can read, including memory from Liveboards that span multiple data models. Models they cannot read remain inaccessible.
+[#how-the-ontology-is-built]
+== How the Ontology is built
 
+See xref:spotter-ontology-learn.adoc[Learning the Ontology] for how to choose a source.
 
+[cols="1,1,1",options="header"]
+|===
+| Source | What happens | Page
 
-[#rule-recipe]
-== Types of memory
+| Liveboards
+| Spotter reads trusted Liveboards and creates business definitions, metrics and answer plans
+| xref:spotter-liveboard-learn.adoc[Learn from Liveboards]
 
-Learnings are stored as memory in two formats:
+| Chats
+| A user with edit privileges corrects or defines something in chat and asks Spotter to remember it
+| xref:spotter-conversation-learn.adoc[Learn from chats]
 
-Rules:: Business concepts, definitions, and constraints specific to your data model. Similar to instructions.
-Example;; "Revenue always excludes returns" or "active user = logged in within 30 days". Rules are generated from both Liveboard learning and conversation learning.
-How it helps Spotter;; Spotter applies the right definition automatically whenever a relevant question comes in — no guessing, no inconsistency across users.
-Recipes:: Step-by-step workflows for questions your team answers repeatedly: which columns to filter on, which formula to apply, which computation steps to follow.
-Example;; "MTTR of critical bugs per track — filter incidents to P0 and P1, compute resolution time as resolved_date minus created_date in days, group by engineering track, restrict to last quarter."
-How it helps Spotter;; Guides Spotter toward the correct path and helps it improvise for similar questions. If Spotter knows to check the #customer-feedback channel when asked "What is Client A's feedback?", it applies the same approach when asked "What is Client B's feedback?" — without needing to be told again.
+| Connectors
+| Spotter reads Confluence, SharePoint, or Notion pages and saves what is relevant
+| xref:spotter-ontology-connectors.adoc[Learn from Connectors]
 
+| Self-learning
+| An agent suggests the top Liveboards to learn from, and data model and Ontology improvements from past chats; you accept or reject
+| xref:spotter-self-learning.adoc[Self-learning]
+
+| Semantic integrations
+| Importing a semantic view or metric view translates its verified queries and instructions into Ontology items on the resulting Model
+| xref:semantic-integrations.adoc[Semantic integrations]
+|===
+
+Data model instructions, reference questions and business terms written before 27.1.0.cl are converted into the Ontology. See xref:spotter-legacy-memory.adoc[Legacy Ontology sources].
+
+[#in-this-section]
+== In this section
+
+[cols="1,1",options="header"]
+|===
+| Page | Covers
+
+| xref:spotter-ontology-types.adoc[Ontology types]
+| The five types with examples, and the graph that links them
+
+| xref:spotter-ontology-learn.adoc[Learning the Ontology]
+| Learn from chats, Liveboards and connectors
+
+| xref:spotter-self-learning.adoc[Self-learning]
+| Liveboard and chat suggestions, Auto-approve
+
+| xref:spotter-memory-manage.adoc[Manage Ontology]
+| Review, filter, and edit, on the central Ontology page or a data model's Ontology tab
+
+| xref:spotter-migrate-memory.adoc[Export and import Ontology]
+| Move the Ontology between data models, Orgs, and clusters
+|===
+
+[#where-to-find-it-in-the-product]
+== Where to find it in the product
+
+In the Data workspace, the *Ontology layer* section has three pages:
+
+[cols="1,1",options="header"]
+|===
+| Page | Use it to
+
+| *Ontology*
+| See every item, filter by type and scope, open an item and edit it, export and import
+
+| *Sources*
+| Add Liveboards to learn from and track their status. Read the converted reference questions and business terms
+
+| *Self-learning*
+| Review Liveboard suggestions and Chat suggestions
+|===
+
+Each data model also has an *Ontology* tab that shows only the items on that Model. In Spotter, *Settings > Ontology* opens the Ontology page.
+
+[#scope]
+== Scope
+
+Each item belongs to one scope: a single data model or a single analyst. An Org scope, for items that apply everywhere in the Org, is planned for a future release. Everyone who asks a question in that scope gets the item, and who can edit it follows the scope. See xref:spotter-memory-manage.adoc[Manage Ontology].
+
+[#key-capabilities]
 == Key capabilities
 
-Column-level security:: Like instructions, memory context participates in Spotter's reasoning and may reference column names. Column-level access controls are enforced at query execution — column values from restricted columns are never returned in results.
+* *Edit in place.* Open any item on the Ontology page and change it. Spotter uses the change from the next question.
+* *Linked items.* An answer plan uses metrics, a metric uses business definitions, and metrics and answer plans read the columns. Fix a definition once and everything that uses it picks up the fix. The *Graph* view shows these links.
+* *Column-level security.* Items can name columns. Column-level access is enforced at query execution, so values from restricted columns are never returned.
+* *Multilingual.* An item written in one language applies when questions are asked in another.
+* *Portable.* Export the Ontology for one or more data models as YAML and import it into another Model, Org, or cluster.
 
-Multilingual:: Memory works across languages. A memory entry written in one language applies when questions are asked in another.
-
+[#limitations]
 == Limitations
 
-Spotter 3:: Memory is only generated and applied when Spotter 3 is enabled for your Org.
-
-//Migration:: Memory cannot be migrated between Orgs and instances.
-
-//Syncing:: Memory does not automatically sync with data model changes.
+* The Ontology needs Spotter 3. Orgs on Spotter 1 or Spotter 2 do not have it.
+* The Ontology does not refresh when the data model changes. Review items after you rename columns or redefine metrics.
+* Personal memory cannot be viewed by admins, exported or imported.
 
 '''
 > **image:tsu-logo.png[ThoughtSpot Training,role=light-only,width=400]image:tsu-logo-dark.png[ThoughtSpot Training,role=dark-only,width=400]**

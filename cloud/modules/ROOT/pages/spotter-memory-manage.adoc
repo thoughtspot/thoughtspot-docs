@@ -1,109 +1,220 @@
-= Manage memory
-:page-last_updated: Apr 14, 2026
+= Manage Ontology
+:page-last_updated: Dec 9, 2026
 :author: Naomi
-:jira: SCAL-300551, SCAL-295867
+:jira: SCAL-300551, SCAL-295867, SCAL-357250
 :linkattrs:
 :experimental:
 :description: The Memory sources page is where you manage all memory and coaching context for Spotter in your cluster.
 :jira: SCAL-339595
 
-The Memory sources page is where you manage shared memory for Spotter in your cluster. It gives you a single view of what Spotter currently knows: the reference questions and business terms you have authored, and the memory generated from Liveboards and conversations.
+Review what Spotter learned, fix what is wrong, and keep the Ontology current. Every item belongs to one scope, and you can manage it in two places, with the same list, filters, item panel and Edit.
 
-Personal memory is not managed from this page. Users view and correct their own personal memory in conversation. See <<view-and-manage-personal-memory,Personal memory>> below.
+[#scopes-who-an-item-applies-to]
+== Scopes: who an item applies to
 
-== Memory sources page
+Every Ontology item belongs to exactly one scope. The scope decides who gets the item when they ask a question, and who can edit it.
 
-The Memory sources page has three tabs:
-
-Liveboards tab:: Lists all Liveboards that have been added as sources for memory generation, along with the status of each generation run.
-
-Reference questions tab:: Shows the reference questions defined on your data models. These are read-only.
-
-Business terms tab:: Shows the business terms defined on your data models. You can add business terms from this tab.
-
-== Managing Liveboards
-
-From the Liveboards tab you can:
-
-* Add a Liveboard. See xref:spotter-liveboard-learn.adoc[Learning from Liveboard] for the full flow.
-* View generation status: see whether generation is in progress, completed, or failed for each Liveboard source.
-* Download memory (per Liveboard): use the More menu image:icon-more-10px.png[more icon] on a Liveboard row to download the Rules and Recipes generated from that specific Liveboard as a JSON file.
-* Delete a Liveboard source: use the More menu image:icon-more-10px.png[more icon] on a Liveboard row to remove the Liveboard as a source and delete all memory generated from it. Memory taught through conversation is not deleted.
-
-== Viewing shared memory
-
-There are three ways to see what Spotter currently knows about your data models.
-
-=== Download all memories
-
-Select the **Download all memories** button on the top right of the Memory sources page. This is visible to all users when memory is enabled.
-
-Clicking this button downloads a single JSON file containing all memory you have access to, including memory generated from Liveboards and memory written from conversations, grouped by data model.
-
-What gets included depends on your role and access:
-
-[options="header"]
+[cols="1,1,1,1",options="header"]
 |===
-| Role | What is downloaded
-| Admin | All memory across all data models in the Org
-| Data model owner | All memory for data models you own and all memory from Liveboards you can view
-| Can manage Spotter or Manage Memory access | All memory for data models you have access to and all memory from Liveboards you can view
-| All other users | All memory from Liveboards you can view
+| Scope | Applies to | Example | Who can edit
+
+| *Data model*
+| Everyone who asks a question on that data model, in any chat or Spotter Analyst that uses it
+| "Churn covers churned and downgraded accounts" on GTM RevOps
+| Edit access or Manage ontology access on the data model, or Can manage Spotter
+
+| *Analyst*
+| Everyone who chats with that Spotter Analyst
+| "For renewal questions, lead with churn risk" on the EMEA Renewals analyst
+| Edit access on the analyst
+
+////
+| *Org* (coming soon)
+| Everyone in the Org, on every data model and analyst
+| "Our fiscal year starts in February"
+| To be announced
+////
 |===
 
-The download always reflects the current state of memory in your instance. Use it to inspect what Spotter is working with, share it with your team, or verify what was generated after a Liveboard learning run.
+Most items are on a data model: Liveboard learning, chats on a data model, and converted data model instructions all save there. A save in a chat with a Spotter Analyst goes to the analyst.
 
-**The JSON download is for inspection only and cannot be imported.** To move memory to another data model, Org, or cluster, use the memory migration API. See <<migrate-spotter-memory,Migrating Spotter memory>> below.
+*Scope vs Applies to.* The scope is where an item lives. *Applies to*, in the item panel, lists every data model and analyst that uses it. For example, a data model item also applies to every Spotter Analyst built on that data model.
 
-=== Ask Spotter in conversation
+*Changing scope.* Open the item and select *Edit* to move it to a different data model or analyst. Its permissions follow the new scope.
 
-Ask Spotter directly about the topic you want to check, for example: *"What do you remember about how we calculate gross margin?"* Spotter fetches the memories relevant to your question. Ask by topic rather than broadly: Spotter returns up to 20 memories at a time, so a specific question gives more useful results.
+Personal memory is not an Ontology scope. It applies to one user and is managed in conversation. See xref:spotter-personal-memory.adoc[Personal memory].
 
-=== Export, edit, and update memory with a CSV
+[#where-to-manage-the-ontology]
+== Where to manage the Ontology
 
-If you have shared memory write access on a data model, you can review and update its memory in bulk from a conversation:
 
-1. Open a Spotter conversation on the data model.
-2. Ask Spotter to export its memory as a CSV, for example: *"Export all your memories for this data model as a CSV."* Spotter returns a CSV file with one row per memory entry.
-3. Edit the entries in the file: correct definitions, fix column names, or remove rows you no longer want.
-4. Upload the edited CSV in the same conversation and ask Spotter to apply it, for example: *"Here is the updated memory CSV. Update your memories to match this file."*
-5. Spotter confirms what it changed. Ask it to repeat back a few entries to verify.
+Access Ontology from *Data workspace > Ontology layer > Ontology*, or *Settings > Ontology* in Spotter. The Ontology layer contains every item you can view, across all data models and analysts. Use this when you manage several data models, compare items across them, or use the Graph view.
 
+The *View in Ontology* link on an *Ontology updated* card in chat opens the central Ontology page with the saved item open.
+
+[#read-the-list]
+== Read the list
+
+Each row is one item: its title and a one-line overview (the definition, the formula, or the question).
+
+[cols="1,1",options="header"]
+|===
+| Column | Shows
+
+| Title and overview
+| What the item says
+
+| Scope type
+| *Data model* or *Analyst*
+
+| Scope title
+| The data model or analyst that owns the item, for example GTM RevOps
+|===
+
+Tabs above the list filter by type, with a count on each: *Business definitions*, *Metrics*, *Answer plans*, *Data guides*, *Agent instructions*.
+
+Select the *i* icon next to the page title to see how Spotter finds each type when it answers, and what the search box matches.
+
+[#filter-and-search]
+== Filter and search
+
+* Type in *Search ontology* to match titles and overviews.
+* Select *Add filter > Scope* and pick *Data model* or *Analyst*. A picker opens: search, select one or more, *Select all* or *Clear*, *Show selected*, then *Apply*.
+* Applied filters show as chips. Select a chip to change it, or the *×* icon to remove it.
+
+
+Scope is the only filter in 27.1.0.cl. To see where an item came from, open it: the *Source* section of the panel names the Liveboard, the chat, or the converted instructions. Items converted from data model instructions are also tagged *From instructions*.
+
+[#switch-to-graph-view]
+== Switch to Graph view
+
+On the central Ontology page, select *Graph* next to the page title. Each item is a node, placed in a column by type, with a line for each relationship: related, uses, can answer.
+
+* Select a node to open its details. Its lines turn blue and unrelated nodes fade.
+* Zoom in, zoom out or fit to screen.
+* Filters still apply. Type tabs are hidden in Graph view.
+
+Use Graph view to find two items that say different things about the same topic. For what each link means, see xref:spotter-ontology-types.adoc[Ontology types].
+
+[#open-an-item]
+== Open an item
+
+Select a row to open the *Ontology item* panel. It shows the content first, then where the item comes from and how it connects.
+
+[cols="1,1",options="header"]
+|===
+| Section | Shows
+
+| Content
+| Title, type, synonyms (definitions and metrics), then the body for the type
+
+| Scope
+| The data model or analyst that owns it
+
+| Source
+| Liveboard, conversation, Self-learning, or "From instructions"
+
+| Applies to
+| Every data model and analyst that uses the item
+
+| Uses
+| Other items and columns it reads
+
+| Related
+| Related definitions and metrics
+
+| Can answer
+| Questions it helps answer
+
+| Version history
+| Who changed it, and when
+|===
+
+The body by type:
+
+[cols="1,1",options="header"]
+|===
+| Type | Body
+
+| Business definition
+| The definition
+
+| Metric
+| The definition, the formula, and the unit
+
+| Answer plan
+| The question, the task, and its steps as search tokens or a verified query
+
+| Data guide
+| The description
+
+| Agent instruction
+| The description
+|===
+
+[#edit-an-item]
+== Edit an item
+
+. Open the item.
+. Select *Edit* next to the close button.
+. Change what you need: title, synonyms, the main text, a metric's formula and unit, or the columns. To move the item, change its scope type and scope title.
+. Select *Save*.
+
+Spotter uses the change from the next question. The type cannot be changed after the item is created.
+
+NOTE: Steps on an answer plan are read-only. To change how a question is answered, correct the answer in Spotter and select *Remember this*.
+
+//Edits work the same way on the data model's Ontology tab.
+
+[#add-to-the-ontology]
+== Add to the Ontology
+
+Select *Add to ontology*. It has two entries:
+
+* *From Liveboard* opens xref:spotter-liveboard-learn.adoc[Learn from Liveboards].
+* *From chat* starts a Spotter chat, where you state the context and ask Spotter to remember it. See xref:spotter-conversation-learn.adoc[Learn from chats].
+
+[#manage-liveboard-sources]
+== Manage Liveboard sources
+
+*Ontology layer > Sources* lists the Liveboards Spotter has learned from.
+
+[cols="1,1",options="header"]
+|===
+| Tab | What you can do
+
+| Liveboards
+| Add Liveboards with *Add memory from Liveboards*, see status (In progress, Completed, Failed), delete a Liveboard and every item it produced
+
+| Reference questions
+| Converted into the Ontology. Viewable but disabled
+
+| Business terms
+| Converted into the Ontology. Viewable but disabled
+|===
+
+Deleting a Liveboard does not remove items saved from conversations.
+
+////
+[#on-the-data-model-s-ontology-tab]
+== On the data model's Ontology tab
+
+The tab works like the central page, filtered to that model: the same type tabs, item panel and Edit. Use it to check a model's context while you fix its columns.
+
+The model's former *Instructions* tab is inside the Ontology tab. For Spotter 3 customers, instructions have been converted into the Ontology: the text is viewable but disabled, with copy and download, and will be removed in an upcoming release. Items created from it are tagged *From instructions*. See xref:data-model-instructions.adoc[Data model instructions].
+////
 [#view-and-manage-personal-memory]
 == View and manage personal memory
 
-Personal memory is context Spotter saves about an individual user: their role, preferences, and personal scope such as accounts or region. It applies only to that user and is not shown on the Memory sources page. Users manage it in conversation.
+Personal memory is not on the Ontology page. Each user views and corrects their own personal memory in conversation. Admins cannot view another user's personal memory. See xref:spotter-personal-memory.adoc[Personal memory].
 
-- **To see your personal memory:** Ask Spotter *"What do you know about me?"*
-- **To correct or delete an entry:** Tell Spotter in conversation, for example *"Forget that I said I'm an analyst. I'm a finance lead."* Spotter confirms the change immediately.
-- **To turn personal memory off for yourself:** Open Spotter, select the settings icon in the lower left, and toggle **Personal memory** off. Spotter stops saving new personal memories but keeps existing ones until you delete them.
+[#what-persists]
+== What persists
 
-Admins cannot view the personal memories of individual users in this release. Personal memory cannot be downloaded, exported, or imported.
+* Turning off *Personal memory* (admin setting) stops Spotter from applying personal memory. It is not deleted, and turning the setting back on restores it.
+* Items stay on the Ontology after the Liveboard they came from is changed or deleted from the Liveboard library. Delete the Liveboard on Sources to remove its items.
 
-== What memory persists
+[#move-the-ontology-to-another-environment]
+== Move the Ontology to another environment
 
-Memory does not expire. There is no time-to-live on generated or written memory. It persists until explicitly deleted. This applies to both shared and personal memory.
-
-When the *Memory from Liveboards and conversations* option in the admin panel is turned off, memory is not deleted. Spotter stops consuming it, but it remains in the system. Re-enabling the feature makes all existing memory active again immediately.
-
-When the *Enable personal memory learning for all users* option is turned off, personal memories follow the same rule: they are preserved but not applied until the option is re-enabled.
-
-[#migrate-spotter-memory]
-== Migrating Spotter memory
-
-Since 26.8.0.cl, you can export the shared memory of a data model, the Rules and Recipes Spotter has accumulated, and import it into another data model, Org, or cluster using the REST API v2:
-
-----
-POST /api/rest/2.0/ai/memory/export
-POST /api/rest/2.0/ai/memory/import
-----
-
-Export returns a YAML file. You update the data model identifiers in the file, run a dry-run import to validate it, then import. The import replaces the existing shared memory on the target data models. It is all or nothing: if any entry fails, the target is rolled back.
-
-Keep the following in mind:
-
-- ThoughtSpot supports memory migration via REST APIs only. There is no import option in the UI.
-- The JSON file from **Download all memories** is not an import format. Use the API export.
-- Personal memory is not included. It cannot be exported or imported.
-
-For the step-by-step workflow, privileges, limits, and error reference, see xref:spotter-migrate-memory.adoc[Migrate memory]. For request and response schemas, see the link:https://developers.thoughtspot.com/docs/spotter-memory-migration[Spotter memory migration API documentation].
+Use *Export ontology* and *Import ontology*. See xref:spotter-migrate-memory.adoc[Export and import Ontology].
