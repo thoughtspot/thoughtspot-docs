@@ -1,8 +1,9 @@
 = AgentQL
-:page-last_updated: Aug 7, 2026
+:page-last_updated: Dec 14, 2026
 :linkattrs:
 :experimental:
 :description: Learn how AgentQL enables Spotter to answer complex analytical questions faster.
+:jira: SCAL-350159
 
 [.lead]
 Learn how AgentQL enables Spotter to answer complex analytical questions faster.
@@ -38,7 +39,7 @@ The AgentQL query is then passed to QGen, which translates it into a final, gove
 
 [TIP]
 ====
-You can explicitly invoke AgentQL by mentioning Semantic Query in your Spotter prompt. For example: "Use Semantic Query to find the top 10 customers by revenue last quarter." You can also an instructions to use Semantic Query in your Spotter instructions.
+You can explicitly invoke AgentQL by mentioning Semantic Query in your Spotter prompt. For example: "Use Semantic Query to find the top 10 customers by revenue last quarter." You can also add an instruction to use Semantic Query in your Spotter instructions.
 ====
 
 === Verifying AgentQL answers
@@ -47,6 +48,9 @@ Because AgentQL generates a human-readable semantic query rather than opaque Pyt
 
 // SOURCE: Demo transcript — AgentQL demo video
 You can copy the AgentQL query directly from the reasoning block and review it in a text editor to understand exactly what data path Spotter took to arrive at the answer.
+
+// SOURCE: https://docs.google.com/document/d/1srNOAT83atvyAtvRWT_Qkk4D5K-Ci08JNclqp6DvYK8/edit
+You can also select *View explanation* in the answer card footer to see your question, the columns used, and a plain-language explanation of how the answer was built. See <<view-explanation,View explanation>>.
 
 [NOTE]
 ====
@@ -92,64 +96,90 @@ The same semantic layer that governs all ThoughtSpot answers governs AgentQL ans
 
 === Follow-up questions
 
-Follow-up questions work with AgentQL answers. You can continue a conversation naturally after receiving an AgentQL-generated response.
-
-// SOURCE: Demo transcript — AgentQL demo video
+// SOURCE: https://docs.google.com/document/d/1srNOAT83atvyAtvRWT_Qkk4D5K-Ci08JNclqp6DvYK8/edit
+Follow-up questions work with AgentQL answers. Conversational context carries across AgentQL and token-based answers, so switching between the two in a session does not lose the previous answer, filters, or dimensions.
 
 == Answer card and visualization
 
-// SOURCE: Demo transcript — AgentQL demo video
+// SOURCE: https://docs.google.com/document/d/1srNOAT83atvyAtvRWT_Qkk4D5K-Ci08JNclqp6DvYK8/edit
+// SOURCE: https://thoughtspot.atlassian.net/wiki/spaces/SRE/pages/5179244801
+// TODO: verify with engineering. The source doc says "the same Answer object that token-based answers use". Confirm customer-facing wording. The text below stays at the experience level.
+An AgentQL answer appears in the Spotter response card as a full, interactive visualization, with the same answer card experience as token-based answers. The card has three parts:
 
-When AgentQL generates an answer, the Spotter response card includes:
+* *Interpreted filters.* The filters that AgentQL applied appear as chips above the chart. The chips show the business context used to produce the answer. Select a chip to open the filter editor, or remove a chip to remove the filter. Editing a filter re-runs the query.
+* *Visualization.* The answer appears in the chart type that AgentQL selected. From the card, you can change the visualization type, switch between chart and table, expand to full screen, and open the overflow menu. The overflow menu offers *Pin* and *Download*. You can download the answer as CSV, XLSX, or PDF. Downloads respect row-level and column-level security, so restricted columns are never included.
+* *View explanation.* The card footer has a *View explanation* action that opens the explanation pane without changing the visualization.
 
-* A *reasoning block* showing the semantic query and a table view of intermediate results
-* A *summary* of the answer in natural language
-* A *chart visualization* of the result
+[#view-explanation]
+=== View explanation
 
-[IMPORTANT]
-====
-// TODO: verify with engineering — confirm exact chart types supported in Phase 1
-// SOURCE: Demo transcript — AgentQL demo video
-The chart visualization in the AgentQL answer card is not available in the initial release. This capability is planned for release within the next two to three months after general availability.
-====
+The explanation pane has three parts, from top to bottom:
 
-== Availability
+* *Question.* Your original prompt, shown as you typed it. It is not translated or reworded.
+* *Columns.* The fields behind the answer, shown as chips in three rows: Measures, Attributes, and Filters. A filter chip names the column and how the filter was applied, for example, `region (Select)`.
+* *Explanation.* Two short passages. *Answer* states what the result shows in business terms. *How it works* describes how the query was built, including how filters and aggregations combine, so that you can tell whether a filter was applied row by row or to a per-group total.
 
-// SOURCE: https://docs.google.com/document/d/1XOcmLeJB39kp8QchiPoRIMgo9f8cM94xgQNqRB9rJL4/edit
-// SOURCE: Demo transcript — AgentQL demo video
+Chips use the same aliased column names and localized filter labels as the answer card. The explanation is read-only.
 
-[cols="1,3", options="header"]
-|===
-|Phase |Details
+On a wide screen, the pane opens on the right of the conversation. You can drag its edge to make it wider or narrower, and it scrolls independently of the conversation. On a small screen, or when Spotter is in a narrow space, the explanation opens below the answer card instead. If you resize the window while the explanation is open, it moves between the two positions automatically. The answer card that the explanation belongs to is highlighted while the pane is open, and a loader appears when you switch between answers.
 
-|Phase 1 — Beta
-|Available from ThoughtSpot Cloud 26.5 for select customers.
+Row-level and column-level security apply throughout, including to the generated explanation text.
 
-|Phase 1 — GA
-|Targeted for ThoughtSpot Cloud 26.7, contingent on Phase 1 results.
+[#chart-interactions]
+=== Chart interactions
 
-|Phase 2
-|Visual enhancements to the answer card, pinning AgentQL answers to Liveboards, and parameter support. Targeted for a future release.
-// TODO: verify with engineering — confirm Phase 2 GA target date and scope
-|===
+// SOURCE: https://docs.google.com/document/d/1srNOAT83atvyAtvRWT_Qkk4D5K-Ci08JNclqp6DvYK8/edit
+// SOURCE: https://thoughtspot.atlassian.net/wiki/spaces/SRE/pages/5179244801
+You can reshape an AgentQL answer directly on the chart or table, without asking Spotter the question again. The menus match the token-based answer experience. Each action that changes the result updates both the visualization and the stored semantic query.
 
-[NOTE]
-====
-// SOURCE: Demo transcript — AgentQL demo video
-AgentQL was progressively rolled out starting from ThoughtSpot Cloud 26.8.0.cl. If you do not see AgentQL on your instance, contact your ThoughtSpot administrator.
-// TODO: verify with engineering — reconcile 26.7 GA target (design doc) with 26.8 rollout reference in demo transcript
-====
+* *Right-click a bar, data point, or table cell.* The menu offers *Exclude "[value]"*, *Only include "[value]"*, and *Show underlying data*, where [value] is the label of the item you clicked. *Exclude* adds an exclusion filter to the underlying query. *Only include* filters the result to that single value. In table view, the menu also offers *Copy to clipboard*.
+// TODO: verify with engineering. Confirm the exact UI labels. The source doc says Exclude and Only include. The SRE KT says "Include only / Exclude".
+* *Select an axis label or a table column header.* The menu offers *Sort*, *Aggregate* (for measures), *Time bucket* (for date columns), *Filter*, *Conditional formatting*, *Rename*, and *Edit*. Table headers also offer *Number format* and *Text wrapping*.
+// TODO: verify with engineering. The source doc lists Remove in the axis menu and omits Rename, Number format, and Text wrapping. The SRE KT (v15) says Group, Position, and Remove are not offered on AgentQL answers. This draft follows the KT. Confirm the final list and the "Time bucket" spelling.
+
+The following actions are not available on AgentQL answers: drill down, *Explore*, SpotIQ analysis, change analysis, cross filters, and the edit and copy-and-edit entries.
+// TODO: verify with engineering. This list comes from the SRE KT only. Confirm each item.
+
+[#pinning-agentql-answers]
+=== Pinning an AgentQL answer to a Liveboard
+
+// SOURCE: https://docs.google.com/document/d/1srNOAT83atvyAtvRWT_Qkk4D5K-Ci08JNclqp6DvYK8/edit
+// SOURCE: https://thoughtspot.atlassian.net/browse/SCAL-325835
+// TODO: verify with engineering. Confirm the release in which pinning is available and whether it is on by default. The Jira fix version is 27.1.0.cl. The SRE KT says the rollout is phased.
+You can pin an AgentQL answer to a Liveboard. To enable this feature, contact {support-url}.
+
+* *Pin to Liveboard.* The *Pin* action is in the overflow menu of the answer card and in the Spotter result panel. The dialog lists the Liveboards you have edit access to, with search and recent-Liveboard shortcuts. It also offers *Create new Liveboard*, so you can create one without leaving the flow. A confirmation links directly to the new tile.
+* *The pinned tile.* A pinned AgentQL answer appears as a standard Liveboard tile. It keeps its saved chart type, column order, formatting, and filters. You can resize and reposition it like any other tile. Its title, action menu, refresh state, and error state are the same as for a token-based tile. The tile menu offers *Rename*, *Make a copy*, *Pin*, *Show underlying data*, *Copy link*, *Present*, and *Download*.
+* *Chart interactions on pinned tiles.* Pinned AgentQL tiles use the same right-click menus as answers in the conversation.
+* *TML.* Exporting a Liveboard that contains AgentQL tiles produces TML that includes each tile's AgentQL definition, the referenced model and columns, the chart type, and the formatting. The visualization can be rebuilt on import without the original prompt. AgentQL visualizations are identifiable in the TML. A file that contains both AgentQL and token-based visualizations re-imports correctly, with layout, filters, and chart configuration preserved. Importing TML that contains an AgentQL block into a release that does not support it fails with an explicit unsupported-element error.
+// TODO: verify with engineering. The source doc is the only source for the TML and publishing behavior. I found no Jira or KT confirmation.
+* *Publishing and dependencies.* Publishing a Liveboard publishes its AgentQL and token-based tiles in the same all-or-nothing operation. Dependency checks block you from deleting or unpublishing a model or table that a pinned AgentQL answer depends on.
 
 == Limitations and constraints
 
-// SOURCE: https://docs.google.com/document/d/1XOcmLeJB39kp8QchiPoRIMgo9f8cM94xgQNqRB9rJL4/edit
-// SOURCE: Demo transcript — AgentQL demo video
+// SOURCE: https://docs.google.com/document/d/1srNOAT83atvyAtvRWT_Qkk4D5K-Ci08JNclqp6DvYK8/edit
+// TODO: verify with engineering. Roadmap dates (27.2, 27.3) below come from the source doc and need PM approval before they go in customer-facing docs.
 
-* *Chart visualization is not yet available.* The answer card currently shows a summary and table. The chart experience is planned for a future update.
-* *Pinning to Liveboards is not available in Phase 1.* This is targeted for Phase 2.
-* *Parameter support is not available in Phase 1.* Spotter cannot use or modify parameters via AgentQL until Phase 2 (targeted for a future release).
-* *Python code execution is not fully replaced.* Code execution is still used for statistical analysis (forecasting, regression) and for answers that must be stitched from multiple data models.
-* *AgentQL answers cannot be pinned to a Liveboard in Phase 1.* Pinning is scoped to Phase 2.
+* *Column aliases and locale formatting are not fully applied.* Aliased column names, localized labels, and model-defined number, date, and currency formats may not appear consistently on the answer card and in the explanation pane. Planned for 27.2.
+* *Query tokens are not shown on the answer card.* Chips appear in the explanation pane only, so an embedded deployment that hides the verification panel has no token view on the card. Planned for 27.2.
+* *Embedded support is incomplete.* AgentQL answers are not fully ready for embedded deployments. Planned for 27.2.
+// TODO: verify with engineering. SCAL-325835 says embed visibleActions are trimmed so restricted actions cannot be re-enabled by the host. Confirm what embedders can and cannot control.
+* *Liveboard filters and runtime behavior on pinned tiles are limited.* How Liveboard filters apply to pinned AgentQL tiles at runtime is still being completed.
+* *The Query tab and query visualizer are not available.* You cannot inspect the generated semantic query or database SQL from the verification pane, and there is no query visualizer or semantic model details view.
+* *Parameters are not supported.* Spotter cannot use or change parameters in an AgentQL answer, and parameter chips are not shown on the answer card. Planned for 27.3.
+* *The Spotter button is not available on pinned answer charts.*
+* *Drill down is not available.* You cannot drill from an aggregated AgentQL value into the underlying detail.
+* *Timezone-aware dates and Aggregate Awareness are not supported.*
+* *Developer APIs do not cover AgentQL answers.*
+* *Python code execution is not fully replaced.* Spotter still uses code execution for statistical analysis such as forecasting and regression, and for answers that combine multiple data models.
+* *Filters on windowed answers change the result.* On an answer built from a window function, such as a moving average, filtering or excluding a value applies the filter before the window is calculated. The remaining values are recomputed over fewer rows and silently change.
+* *Sort and filter are offered where they cannot be applied.* On a top-N answer, or on a column built from more than one model column, *Sort*, *Exclude*, and *Only include* appear in the menu but fail, and the answer card is replaced with an error.
+* *Chart display settings are lost when a Liveboard is imported from TML.* An AgentQL tile whose TML defines a chart renders as a table, and the column format, headline aggregation, column width, and column order in the TML are ignored. The import reports success with no warning.
+* *A column used only in a filter or sort has no dependency protection.* If an AgentQL tile's query uses a model column only to filter or sort, that column can be deleted from the model without warning, and the tile then fails to load.
+* *One failing tile can break a Liveboard's data.* If a single AgentQL tile fails to compile, the Liveboard returns an error for the whole Liveboard, so token-based tiles on it lose their data too.
+* *Formatting is not restored when a conversation is reloaded.* Number and currency formatting may not come back when you reopen an earlier AgentQL answer.
+// TODO: verify with engineering. Confirm whether Liveboard PDF and scheduled exports skip AgentQL tiles (SCAL-325832 OTP test cases). If so, add it here.
+// TODO: verify with engineering. Source sentences for the windowed-answer and sort/filter items were cut off mid-sentence; confirm the endings above.
 
 [NOTE]
 ====
@@ -169,7 +199,7 @@ Yes. AgentQL routes through the QGen semantic layer and fully respects RLS, CLS,
 No. Python code execution is still required for statistical analysis such as forecasting and regression, and for answers that stitch together results from multiple data models.
 
 *Can I pin AgentQL answers to a Liveboard?*::
-Not in Phase 1. Pinning is targeted for Phase 2.
+Yes. Select *Pin* from the Spotter result panel and choose a Liveboard you can edit, or create a new one. See <<pinning-agentql-answers,Pinning an AgentQL answer to a Liveboard>>.
 --
 
 == Additional resources
