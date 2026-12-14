@@ -1,0 +1,107 @@
+= Upload a CSV file in your {connection} connection
+:page-last_updated: 12/14/2026
+:linkattrs:
+:experimental:
+:connection: Amazon Redshift
+:description: You can upload a CSV file that will become a table you can join to existing tables in your Amazon Redshift connection.
+:jira: SCAL-336297
+
+
+You can upload a CSV file that will become a table you can join to existing tables in your {connection} connection.
+When you upload a file, ThoughtSpot streams it to an Amazon S3 staging bucket, and {connection} loads it into the destination table using the native COPY command.
+ThoughtSpot then deletes the staged file from S3. No uploaded CSV data is stored in ThoughtSpot.
+
+== Prerequisites
+
+- Before you can upload a CSV file in your {connection} connection, CSV upload must be enabled for your cluster and configured for your {connection} connection.
+A ThoughtSpot administrator, or a user with the *Can manage data* privilege who has access to the connection, can configure it.
++
+For details, see xref:connections-redshift-csv-upload-config.adoc[Configure CSV upload for your {connection} connection].
+
+- To upload a CSV file, you must have the *Can upload user data* privilege and have the appropriate write permissions in the {connection} database.
+
+== Upload a CSV file in your {connection} connection
+
+To upload a CSV file to your {connection} connection:
+
+. Navigate to *Data workspace* > *Utilities*.
+. In the Upload CSV tile, select *Upload CSV*.
++
+image::csv-upload-app.png[CSV upload]
+. In the Upload Data window, click *Browse Files* and select your CSV file or drag your CSV file into the window.
++
+The maximum supported CSV file size is 50 MB. Files exceeding this limit are rejected with an error message.
+. For *Column Names* and *Fields Separation*, make any changes necessary.
++
+.When multiple connections have CSV Upload enabled
+****
+If there are multiple connections in your cluster that have CSV Upload enabled, you will see *Do you want this table to be collocated with other tables/models?* at the bottom of the Upload Data window.
+
+If so, this means that you have the option of choosing a table or Model you plan to join with your imported table after you upload it.
+
+If you choose *Yes* and select a table or Model, your table will be imported into the same {connection} database as that table or Model, making it easy to set up a join later.
+****
++
+If you see *Do you want this table to be collocated with other tables/models?* at the bottom of the Upload Data window, go to the next step. If not, skip to step 6.
+
+. Choose whether you want to import into the same {connection} database as an existing table or Model:
++
+_If you want to import into the same database as an existing table or Model_:
+
+.. Select *Yes*.
+.. Open the *select source here* menu, and select the table or Model you plan to join your imported table to.
++
+NOTE: If you see tables and Models that are greyed out, it means those are not currently shared with you.
++
+_If you don't want to import into the same database as an existing table or Model_:
+
+* Select *No*.
+
+. Select *Next*.
+. In the Review and upload data page, review the data to correct any errors and make any changes necessary before uploading.
+. Select *Upload*.
++
+The data is staged in Amazon S3 and loaded into the appropriate database and schema using {connection}'s native COPY command. When the upload is complete, a success message appears which confirms the number of rows that were imported.
+
+. At this point, you have the option to either join the data you uploaded with existing data or start searching the data.
+
+* To join the data with existing data, select *Join with existing data*.
+** This takes you to the table you imported, where you can add joins.
+** If you want to load more data into the imported table, select *Load Data*.
++
+This takes you to the Upload Data window where you have the option to append data to the table or overwrite the data completely.
+You can append or overwrite data only in tables that were created through a CSV upload.
++
+// TODO: Hima - confirm overwrite behavior on Redshift. This note is copied from BigQuery and Databricks; the Redshift implementation runs COPY into the target table.
+NOTE: If you choose to overwrite data, a new table is created in {connection} and mapped to ThoughtSpot. The old table remains, but goes stale.
+* To search the data you uploaded, select *Start search on your data*.
+
+== How {connection} loads your data
+
+* Empty or blank fields are loaded as empty strings, not as NULL values.
+* Characters that aren't valid UTF-8 are loaded as `?` instead of causing the upload to fail.
+
+== Limitations
+
+// TODO: Hima - confirm the new-line limitation applies to Redshift. Redshift COPY with the CSV option accepts new lines in quoted fields.
+* CSV upload is not supported for files containing a new line in any cell.
+* The maximum supported CSV file size is 50 MB.
+* You can join an uploaded table only with tables and Models in the same {connection} connection.
+
+== Troubleshooting
+
+If an upload fails with an S3 connectivity timeout, your {connection} cluster might use Enhanced VPC Routing without a route to S3.
+For details, see xref:connections-redshift-csv-upload-config.adoc#troubleshooting[Troubleshooting CSV upload configuration].
+
+'''
+> **Related information**
+>
+> * xref:connections-redshift-add.adoc[Add a {connection} connection]
+> * xref:connections-redshift-edit.adoc[Edit a {connection} connection]
+> * xref:connections-redshift-csv-upload-config.adoc[Configure CSV upload for your {connection} connection]
+> * xref:connections-redshift-remap.adoc[Remap a {connection} connection]
+> * xref:connections-redshift-delete-table.adoc[Delete a table from a {connection} connection]
+> * xref:connections-redshift-delete-table-dependencies.adoc[Delete a table with dependent objects]
+> * xref:connections-redshift-delete.adoc[Delete a {connection} connection]
+> * xref:connections-redshift-deactivate.adoc[]
+> * xref:connections-redshift-reference.adoc[Connection reference for {connection}]
