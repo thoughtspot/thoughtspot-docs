@@ -1,3 +1,4 @@
+
 [options="header",cols="20%,50%,30%"]
 |===
 | Function | Description | Examples
@@ -5,11 +6,12 @@
 
 | `ts_username` | Returns the user with the matching name. | `ts_username != 'mark'`
 | `ts_groups_int` | Returns a list of all groups (with integer IDs) that the current logged-in user belongs to. This variable can be used in row-level formulas to control data access. For any row, if the condition evaluates to `true` for any of the user's integer-ID groups, the user can see that row.| `ts_groups_int = 134`
+| `ts_var` | Returns the value, or values, assigned to a variable for the current logged-in user. Specify the variable name as the argument. For any row, if the expression evaluates to `true` for the values assigned to the user, the user can see that row. | `country = ts_var(country_var)`
 |===
 
-NOTE: You cannot use these variables (`ts_groups` and `ts_username`) within an expression.
+NOTE: You cannot use these variables (`ts_groups`, `ts_groups_int`, and `ts_username`) within an expression.
 For example, `ts_groups = substr(rls_group_name, 0, 3)` is valid, but `substr(ts_groups,0,3) = rls_group_name` is NOT valid. +
-Search suggestions currently do not support `ts_groups_int`. This limitation will be addressed in a feature release. As an interim measure, it is recommended to off indexing for columns that pose a security risk.
+Search suggestions currently do not support `ts_groups_int`. This limitation will be addressed in a feature release. As an interim measure, it is recommended to turn off indexing for columns that pose a security risk.
 
 [#ts-groups-list]
 == Examples of ts_groups as a list type
@@ -27,10 +29,12 @@ Example 2: determine if a multiple hardcoded string value is present in the ts_g
 
 `fx := 'group1' in ts_groups and|or 'group2' in ts_groups`
 
+
 Example 3: restricts data access to rows if the country column in the data table matches the value assigned to country_var and the Department column matches the value assigned to department_var for that user.
 `fx:= country = ts_var(country_var) AND Department = ts_var(department_var)`
+////
 
-Example 4: determine if a column value is present in ts_groups
+Example 3: determine if a column value is present in ts_groups
 
 `fx := column in ts_groups`
 
@@ -52,3 +56,12 @@ Suppose you have a table called project_access with a column group_id (integer) 
 This will generate SQL like: `WHERE group_id IN (101, 102)`
 
 Only users in groups 101 or 102 will see those rows. This approach is efficient and avoids string comparisons, leveraging the integer nature of both the group_id column and ts_groups_int values.
+
+[#ts-var]
+== Examples of ts_var
+
+Use `ts_var` to restrict data access based on the values assigned to a variable for each user.
+
+Example: restrict data access to rows where the country column in the data table matches the value assigned to country_var and the Department column matches the value assigned to department_var for that user.
+
+`fx:= country = ts_var(country_var) AND Department = ts_var(department_var)`
