@@ -1,10 +1,10 @@
 = Using an agent in AgentSpot
-:last_updated: Nov 30, 2026
+:last_updated: Dec 15, 2026
 :linkattrs:
 :experimental:
 :page-aliases:
 :description: Learn how to use an Agent in AgentSpot
-:jira: SCAL-343181
+:jira: SCAL-343181, SCAL-312275, SCAL-312598, SCAL-312599, SCAL-313013, PDM-3731
 
 [.lead]
 Learn how to find and start a conversation with an agent, ask effective questions, evaluate answers critically, and manage your connectors, skills, and memory settings.
@@ -87,10 +87,9 @@ To share a chat, do the following:
 +
 If a teammate in your organization isn't in AgentSpot yet, type their email address to invite them.
 When they accept the invitation, they get access to AgentSpot and go straight to the chat.
-. Click *Save changes*. You can also use *Copy chat link* to share the chat's link.
+. Click *Save changes*. You can also use *Copy link* to share the chat's link.
 
-// TODO: verify with engineering — PDM-3731 and SCAL-343181 call the reply role "Can collaborate". Confirm the label in the current UI.
-// TODO: verify with engineering — confirm that invitations to people in the org's domain who aren't AgentSpot users yet (just-in-time invites) shipped in this release.
+// SOURCE: SCAL-343181 (just-in-time invites); notes-agentspot-2026-11-25.adoc ("Shared-chat invitations on team clusters")
 
 The first time you add collaborators, AgentSpot explains what changes: everyone you add sees the whole conversation, including earlier messages. Data from your connected accounts is visible to everyone in the chat, and it stays in the chat after someone is removed — don't share sensitive details.
 As the chat owner, you are responsible for what the conversation might expose to the people you add.
@@ -144,6 +143,10 @@ Read the conversation before you ask the agent to take an action, and share chat
 The chat owner can remove people at any time (*Remove from chat*), cancel a pending invitation, rename the chat, or delete the chat for everyone (*Delete for everyone*).
 Only the owner can do these things.
 
+// SOURCE: PDM-3731 (answer to "Can someone be removed from a shared conversation?"); SCAL-343181 design handoff
+// TODO: verify with engineering — PDM-3731 and the design handoff say a removed person keeps the agent access they received when added.
+A person you remove can no longer open the chat, but they keep the *Can use* access to the agent that they received when you added them.
+
 If you are a member, you can leave a chat; you no longer see new messages, and the owner can add you back.
 
 You can't delete individual messages in a shared chat.
@@ -160,7 +163,7 @@ Anyone in the organization can then open and read the chat. Only people the owne
 * People don't receive an email when a chat is shared with the organization.
 * To see a shared chat, you need access to its agent, either your own access or access through the organization. If your own access to the agent is removed but the agent is still shared with the organization, you can still read chats that are shared with the organization.
 
-// TODO: verify with engineering — confirm that org-shared chats appear in the agent's chat list for everyone. An earlier plan in SCAL-343181 kept them out of recipients' lists.
+// SOURCE: notes-agentspot-2026-11-16.adoc ("Org-shared chats in your chat list")
 
 For what shared chats don't support yet, see xref:agentspot-limitations.adoc#shared-chats[Shared chat limitations].
 
@@ -276,15 +279,6 @@ To manage your skills, click your user menu in the upper right and select *Skill
 * **The "When" logic:** Each skill includes a description of *when* the agent should invoke it, helping the AI understand which specialized task it is facing.
 * **Sharing and privacy:** Skills are **Global** (available to the org) to ensure that an agent being allocated a given skill will function with consistency across all users leveraging it.
 
-// =====================================================================
-// DRAFT: Replaces the "Memory: personalizing the experience" section and
-// the "Using Personal memory" section in agentspot-use-agent.adoc
-// (currently ~lines 279-375). The [#import-context] section is kept,
-// with revised paste steps (see below).
-// Source: SCAL-312275 and children (SCAL-310107, SCAL-311249,
-// SCAL-313013, SCAL-312598, SCAL-312599).
-// =====================================================================
-
 == Memory: personalizing the experience
 
 While *Instructions* reside within an agent and *Skills* focus on tasks, *Memory* lets AgentSpot learn your preferences and context so the quality of its work improves over time.
@@ -329,7 +323,6 @@ What happens to something the agent learns depends on your access to the agent:
 * *If you can only use the agent*, the agent saves what it learns as a note just for you.
 The note applies only when you chat with that agent, and no one else sees it.
 You can find these notes on your *Personal memory* page.
-// TODO: verify with engineering — confirm the section label for agent-only notes on the Personal memory page ("For specific agents"?) and whether non-editors can also open the agent's memory page to see them under "Just for you"
 
 ==== Viewing and editing agent memory
 
@@ -409,6 +402,7 @@ On the *Personal memory* page, you can turn the following settings on or off:
 When off, agents stop reading from your memory.
 * *Learn about me from conversations*: When on, agents can save facts about you as you chat.
 When off, your memory contains only what you add yourself.
+// TODO: verify with engineering — SCAL-312599 asked for (a) a way to unpin a personal memory so it no longer appears in the profile, and (b) one auto-learn-from-connectors toggle, on by default, covering all connectors, plus a manual pull. Confirm what shipped. If both did, add a bullet for the toggle to this list and describe unpinning under "Editing your personal memory".
 
 [.bordered]
 image::personal-memory.png[]
@@ -433,14 +427,12 @@ If your organization and agent memory are large, some of your personal memory ma
 For the best results, keep memory entries short and specific, and remove entries that are out of date.
 // TODO: verify with engineering — the current shared limit is 9,000 characters across all three. Confirm whether to publish the number. Also add to agentspot-limitations.adoc.
 
-// =====================================================================
-// REVISED STEPS for the existing [#import-context] section.
-// Replace the last two numbered steps ("In AgentSpot, click your user
-// menu..." and "Paste the copied output...") with the following.
-// =====================================================================
+[#import-context]
+=== Import context from another AI tool
 
 . In AgentSpot, click your user menu in the upper right and select *Personal memory*.
 . Paste each part of the copied output into the matching section:
+// TODO: verify with engineering — confirm this mapping, or whether pasting the whole export into one section (or into a chat with "remember this") sorts it automatically
 +
 [cols="1,1", options="header"]
 |===
@@ -458,6 +450,4 @@ For the best results, keep memory entries short and specific, and remove entries
 | Other context
 | *Brief history*
 |===
-+
-// TODO: verify with engineering — confirm this mapping, or whether pasting the whole export into one section (or into a chat with "remember this") sorts it automatically
 . Save your changes.
