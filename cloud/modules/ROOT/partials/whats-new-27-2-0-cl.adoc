@@ -49,17 +49,19 @@ To enable this feature, contact ThoughtSpot Support.
 // Mary. jira: SCAL-357440. docs jira: SCAL-3357441
 // PM: Abhijit
 
-[#27-2-0-cl-ai]
+[#27-2-0-cl-data-aware-charts]
 [discrete]
-=== Data awareness in Muze AI
+=== Data-aware charts in Spotter [.badge.badge-early-access-relnotes]#Early Access#
 // Mark. jira: SCAL-343580. docs jira: SCAL-358438
-// PM: Anshul
+// PM: TBD
+// SOURCE: https://docs.google.com/document/d/1JMH3p-mFWIGwrgPiVg18H_GG8ZETPQ5Vj2QIODolXKU (design doc)
 
-[#27-2-0-cl-muze]
-[discrete]
-=== Charts Studio non-visualized columns
-// Mark. jira: SCAL-287548. docs jira: SCAL-358511
-// PM: Anshul
+When Spotter creates a chart for the first answer in a conversation, it now uses the values in your data, not only the column names and types. For example, Spotter can order categories such as Low, Medium, and High logically, color values by meaning (green for Won, red for Lost), fit axis ranges to narrow data such as 98% to 99%, and highlight or label only the points that matter. The sort that Spotter applies is also applied to the answer's query, so the table view, follow-up questions, and saved answers match the chart.
+
+This applies to new Spotter answers only. Follow-up questions do not re-apply these rules, and existing saved answers, Liveboards, and SpotterViz edits are not reformatted. To enable this feature, contact {support-url}.
+// TODO: verify with engineering. Confirm the status badge (Early Access or GA) and the enablement wording. The feature is off by default and the design doc is marked Draft.
+// TODO: verify with engineering. Confirm which data rules ship in 27.2.0.cl (eval suite SCAL-356109) and that no open security exception blocks GA.
+// TODO: add "For more information" xref to the Spotter charts page (file name not found).
 
 [#27-2-0-cl-liveboard-filter]
 [discrete]
@@ -87,23 +89,33 @@ For more information, see xref:share-liveboards.adoc#share-with-current-changes[
 
 // Analyst
 
-[#27-2-0-cl-agentql]
+[#27-2-0-cl-nonviz]
 [discrete]
-=== Interactive AgentQL Answers
-// Mark. jira: SCAL-350904, SCAL-349840. docs jira: SCAL-?, SCAL-349841
-// PM: Abhijit
+=== Non-visualized measures in new charts [.badge.badge-ga-relnotes]#GA#
+// Mark. jira: SCAL-287548. docs jira: SCAL-358511
+// PM: TBD
+// SOURCE: SCAL-287548 (SRE KT summary)
 
-[#27-2-0-cl-aliasing]
-[discrete]
-=== Aliasing for AgentQL
-// Mark. jira: SCAL-325207. docs jira: SCAL-355932
-// PM: Abhijit
+In new charts, you can now use measures from the *Not visualized* section of an Answer without adding them to the chart as a series. In the tooltip, select a non-visualized measure to show its value for each data point, including grand totals and subtotals. You can also sort the color attribute legend by a non-visualized measure, and use a non-visualized measure as the column for a conditional formatting rule.
+// TODO: verify with engineering. Confirm UI labels (Edit tooltip, Not visualized) and the legend sort wording in 27.2.0.cl.
+// TODO: add "For more information" xref to the new chart tooltip, sorting, and conditional formatting pages (file names not found; chart-tooltip.adoc does not exist).
 
-[#27-2-0-cl-filters]
+[#27-2-0-cl-agentql-lb]
 [discrete]
-=== AgentQL Liveboard filters
+=== Liveboard filters for AgentQL answers
 // Mark. jira: SCAL-325205. docs jira: SCAL-358611
-// PM: Abhijit
+// PM: Abhijit Das
+// SOURCE: https://docs.google.com/document/d/1znMNKLwoW7HuWjWO1_HvCmvp2-Ct-CiaTA9r0e2f8cg (tech spec, SCAL-350183)
+
+Liveboard filters now apply to AgentQL answers that you pin to a Liveboard. Previously, when you filtered a Liveboard, for example to Region = West, tiles from token-based answers updated, but AgentQL tiles kept showing unfiltered values. AgentQL tiles now respond to Liveboard filters. Rollout of this feature begins in 27.2.0.cl and will be enabled for all users during a phased GA. For more information, see
+ifndef::pendo-links[]
+xref:agentql.adoc#pinning-agentql-answers[Pin an AgentQL answer to a Liveboard].
+endif::[]
+ifdef::pendo-links[]
+xref:agentql.adoc#pinning-agentql-answers[Pin an AgentQL answer to a Liveboard,window=_blank].
+endif::[]
+// TODO: verify with engineering. The epic title says "without cross filters", but the spec covers Liveboard filters, cross filters and embed runtime filters. Confirm which apply in 27.2.0.cl.
+// TODO: verify with PM. Confirm the phased-GA wording, which follows the 27.1 pinning entry, and whether customers can request early access through {support-url}.
 
 [#secondary-27-2-0-cl]
 [discrete]
@@ -154,9 +166,17 @@ For more information, see xref:dbt-metricflow-integration.adoc[Integrate with db
 
 [#27-2-0-cl-indexing]
 [discrete]
-=== Table-level indexing controls and observability
+=== Next index run and Indexing access for table editors
 // Mark. jira: SCAL-306937. docs jira: SCAL-306938
-// PM: Sejal
+// PM: TBD
+// SOURCE: https://docs.google.com/document/d/1MOULWzeFHAncsH0QzIZkWfEpJWXY2mdelGTrJ9wsWhY (design doc, Phase 2 of SCAL-289361)
+
+The table *Indexing* panel now shows *Next index run*, the earliest time your indexing schedule allows the table to be indexed again, next to *Last index run*. The actual run can start later. *Next index run* is blank, with a "No schedule configured" tooltip, if the schedule is "Only once" or the table has never been indexed. It also doesn't appear for tables that are loaded into ThoughtSpot.
+
+Users with edit access on a table can now open *Indexing* from the table's *More* menu, view the index status, and select *Index now*. Previously, only administrators could do this. Users with view-only access still can't.
+// TODO: verify with engineering. Confirm the *More* menu label, and the customer-facing term for tables loaded into ThoughtSpot (the design doc says "Falcon tables").
+// TODO: verify with engineering. Confirm SCAL-356219 (P1 time zone regression) is fixed in 27.2.0.cl before describing how times display.
+// TODO: confirm the status badge and add an xref to the table indexing page (file name not found).
 
 ifndef::free-trial-feature[]
 [#27-2-0-cl-metadata]
