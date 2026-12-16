@@ -1,15 +1,21 @@
 = Integrate with dbt MetricFlow
-:page-last_updated: 4/20/2026
+:page-last_updated: 12/16/2026
 :linkattrs:
 :experimental:
 :page-layout: default-cloud-early-access
 :author: Mary
-:jira: SCAL-282744, SCAL-332229
+:jira: SCAL-282744, SCAL-332229, SCAL-341834
 :description: ThoughtSpot's dbt MetricFlow integration allows you to import your dbt semantic layer into ThoughtSpot Models.
 
-ThoughtSpot’s integration with dbt MetricFlow allows customers to seamlessly bring dbt’s semantic models, including metrics, measures, and calculated fields, directly into ThoughtSpot. Users can leverage centralized metric definitions from dbt for data exploration and reporting in ThoughtSpot. This ensures consistency and reduces manual rework. Changes in dbt MetricFlow can be refreshed and reflected in ThoughtSpot, but edits made in ThoughtSpot do not sync back to dbt. The integration streamlines analytics workflows by automatically generating user-friendly models in ThoughtSpot based on dbt’s relationships and metadata, supporting scalable and governed self-service analytics for users. To enable this feature, contact {support-url}.
+// SOURCE: SCAL-341833 comment by Avinash Kode, 2026-11-06 (Admin > All Orgs > Feature delegation > Early access > dbt MetricFlow integration)
+ThoughtSpot’s integration with dbt MetricFlow allows customers to seamlessly bring dbt’s semantic models, including metrics, measures, and calculated fields, directly into ThoughtSpot. Users can leverage centralized metric definitions from dbt for data exploration and reporting in ThoughtSpot. This ensures consistency and reduces manual rework. Changes in dbt MetricFlow can be refreshed and reflected in ThoughtSpot, but edits made in ThoughtSpot do not sync back to dbt. The integration streamlines analytics workflows by automatically generating user-friendly models in ThoughtSpot based on dbt’s relationships and metadata, supporting scalable and governed self-service analytics for users. To enable this feature, contact your ThoughtSpot Administrator.
 
 ThoughtSpot's dbt sync allows you to easily provide your existing dbt models and automatically create ThoughtSpot xref:models.adoc[Models].
+
+// SOURCE: SCAL-341833; design doc https://docs.google.com/document/d/1ln1UVlF3wtz1ETEj5pahOCqE45FPrB_NkYKAqOFVnsw
+ThoughtSpot supports metrics written in both the legacy dbt MetricFlow specification (dbt 1.x) and the latest dbt semantic layer specification (dbt v2, also known as dbt Fusion). You don't need to change your dbt project to import metrics written in the latest specification. ThoughtSpot creates the same Models, formula columns, and formulas for both specifications.
+// TODO: verify with engineering. The design doc says one manifest can mix legacy and v2 metrics, but notes this case "not yet tested" (Scenario 18). Confirm before publishing the next sentence.
+A single dbt project can contain metrics written in both specifications.
 
 dbt takes your raw data in your data warehouse and transforms and validates it. ThoughtSpot's dbt sync connects users to their cloud data warehouse, integrates with your dbt models using an API key or zip file, and generates the relationships between the tables defined in the dbt model that you select. It also brings any logical tables into ThoughtSpot. Then, ThoughtSpot creates new Models, based on the relationships between the tables. If a table does not have any relationships, ThoughtSpot creates a Model based only on that table. These Models provide user-friendly logical views of your complex datasets. Users can use these Models to easily search their complex data. This process may replace existing dbt tables you imported into ThoughtSpot, but it will not replace existing Models.
 
@@ -85,6 +91,7 @@ Unable to connect to dbt project. Please verify API key and retry
 +
 image::dbt-error-message.png[Error message saying "Unable to connect to dbt project. Please verify API key and retry"]
 
+// TODO: verify with engineering. This step says ThoughtSpot supports dbt 1.7 and earlier. SCAL-341833 adds support for dbt 2.0 manifests (tested with dbt 2.0.9). Confirm whether this step and the 1.7 version ceiling still apply.
 . If you receive the following error, you may need to switch to an older version of dbt. ThoughtSpot supports dbt for versions 1.7 and earlier. Navigate to dbt and go to *Deploy > Environments > Environment_Name > Settings*. Click the dbt Version menu and scroll down to select 1.7.
 +
 ----
@@ -127,12 +134,22 @@ To inspect the table and Model details, select any of the table or Model names. 
 +
 To xref:search-data.adoc[search the data] on the Models, select *Search Model* next to any Model.
 +
-Click the *Download summary* button in the banner to download a JSON summary report that details the status of all imported dbt MetricFlow semantic layer objects and any formula conversion failures.
+// SOURCE: design doc §3.12; SRE KT page 5351407645 (Troubleshooting item 6)
+Click the *Download summary* button in the banner to download a JSON summary report that details the status of all imported dbt MetricFlow semantic layer objects and any formula conversion failures. The report lists every imported and skipped metric with its dbt expression, the translated ThoughtSpot formula, and its status. This applies to metrics written in both the legacy and latest dbt specifications.
 +
 [.bordered]
 image::dbt-MetricFlow.png[dbt semantic layer translation]
 +
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: Conflicts with the certified-connections NOTE at the top of the page and the Limitations section (Amazon Redshift, Databricks, Google BigQuery, Snowflake). The SCAL-341833 test plan covers Snowflake, BigQuery, and Redshift end to end.
+Action required: Review before publishing. Restore if still applicable, or delete this block to confirm removal.
+
 NOTE: Importing dbt semantic translations is only available on Snowflake and Databricks connections.
+////
++
+// TODO: verify with engineering. Confirm the semantic translation import works on all four certified connections.
+NOTE: Importing dbt semantic translations is available on Amazon Redshift, Databricks, Google BigQuery, and Snowflake connections.
 
 . Select *Exit*.
 
@@ -177,7 +194,40 @@ ThoughtSpot reads the following information from the `catalog.json` file:
 
 * Column data types
 
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: Same connection-list conflict as the note in the "Generated Tables and Models" step.
+Action required: Review before publishing. Restore if still applicable, or delete this block to confirm removal.
+
 NOTE: For Snowflake and Databricks connections, ThoughtSpot imports semantic definitions like formulas, measures, dimensions, and metrics from dbt.
+////
+
+NOTE: For dbt MetricFlow integrations, ThoughtSpot also imports semantic definitions like formulas, measures, dimensions, and metrics from the `manifest.json` file.
+
+[#supported-metrics]
+=== Supported dbt MetricFlow metrics
+
+// SOURCE: design doc §Goals, §3.5–3.9; SRE KT page 5351407645 (Functionality)
+ThoughtSpot imports the following dbt MetricFlow metrics. Each metric becomes a formula column in the Model, named `Formula_<metric_name>`.
+
+[options="header"]
+|===
+| Metric type | Supported options | How ThoughtSpot imports it
+
+| Simple
+| Aggregations: `sum`, `count`, `average`, `min`, `max`, `median`, and `percentile`. Metric-level filters, including multiple `where_filters`.
+| One formula column per metric. If the metric has a filter, the filter is part of the formula. If a metric has more than one filter, ThoughtSpot combines them with AND.
+
+| Ratio
+| Ratio-level filters, numerator and denominator filters, filters on dimensions from joined models, and ratios of other ratio metrics.
+| One formula column per metric. A ratio-level filter applies to both the numerator and the denominator. A ratio of ratios is expanded into a single formula.
+|===
+
+// TODO: verify with engineering. The design doc goals and the test plan list sum, count, average, min, max, median, and percentile. The design doc's draft customer guidance and the SRE KT page list only sum, count, median, and percentile. Confirm the supported list.
+
+For metrics written in the latest dbt specification, dbt generates an internal measure for each simple metric. ThoughtSpot does not import this internal measure as a separate column.
+
+ThoughtSpot does not import derived, cumulative, or conversion metrics.
 
 === How ThoughtSpot creates Models from dbt
 
@@ -236,6 +286,13 @@ NOTE: When you edit a dbt sync, you often add columns and descriptions to your c
 . Run the dbt sync again, making any changes you would like. Follow the steps in <<integrate,Integrating with dbt>>. This updates your Models and tables, based on the changes in your dbt models.
 +
 NOTE: You may generate an error if you have removed or renamed a column in dbt before re-syncing to ThoughtSpot. To handle this error, check your dbt models and tables to ensure every column maps correctly to the tables and models in ThoughtSpot.
++
+// SOURCE: design doc §3.11; SRE KT page 5351407645 (Functionality)
+When you re-sync a dbt MetricFlow project, ThoughtSpot updates existing Models in place:
++
+* New metrics are added as new formula columns.
+* If you change a metric's definition in dbt, the formula column keeps the same name and uses the new definition.
+* If you rename an entity in dbt, ThoughtSpot resolves filters again using the new `manifest.json` file. You don't need to make any changes in ThoughtSpot.
 
 [#share]
 == Share a dbt connection
@@ -272,9 +329,26 @@ Once selected, access will automatically be granted to the user or group. To rem
 
 * Entities that consists of an SQL expression are not supported it in ThoughtSpot.
 
-* Only Simple Metrics and Ratio Metrics are currently supported.
+* Only simple metrics and ratio metrics are supported. ThoughtSpot does not import derived, cumulative, or conversion metrics.
+
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: SCAL-341833 (27.1.0.cl) adds metric-level filters for simple metrics, including multiple where_filters (design doc §3.6; SRE KT page 5351407645).
+Action required: Review before publishing. Restore if still applicable, or delete this block to confirm removal.
 
 * Metric-level filters for simple metrics are not supported.
+////
+
+// SOURCE: design doc §6 Limitations; SRE KT page 5351407645 (NOTE / Limitations)
+* Percentile metrics that use `use_discrete_percentile: true` are not supported. ThoughtSpot ignores `use_approximate_percentile` and computes an exact percentile.
+
+* ThoughtSpot rounds percentile values to a whole number. For example, dbt stores `0.90` as `0.8999999761581421`, which ThoughtSpot imports as the 90th percentile.
+
+* ThoughtSpot does not import the `non_additive_dimension`, `agg_time_dimension`, `join_to_timespine`, and `fill_nulls_with` metric properties.
+
+* If a metric's semantic model isn't the Model's primary table or one of its joined tables, ThoughtSpot skips the metric. The rest of the Model still imports. Skipped metrics are listed in the downloaded summary report.
+
+* A metric appears in every Model that joins the metric's table.
 
 == Troubleshooting
 
