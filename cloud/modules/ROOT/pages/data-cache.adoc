@@ -1,10 +1,10 @@
 = Data Cache
 :experimental:
-:page-last_updated: Nov 4, 2026
+:page-last_updated: Dec 17, 2026
 :author: Mary
 :linkattrs:
 :description: Data cache
-:jira: SCAL-316578
+:jira: SCAL-316578, SCAL-361481
 
 Data Cache copies frequently queried data from your cloud data warehouse (CDW) into
 ThoughtSpot-managed storage, so eligible queries are served from the cache instead of
@@ -41,6 +41,8 @@ cache, and View history shows when each refresh ran.
 
 Before you can enable caching on a Model, the following must be true:
 
+* Your ThoughtSpot edition includes Data Cache, and your cluster is in a supported
+region. See <<editions-regions,Editions and regions>>.
 * Data Cache is enabled for your cluster. Contact {support-url} to enable it.
 * The Model is built on a Snowflake or Databricks connection. More sources are being
 progressively added.
@@ -56,6 +58,35 @@ Models that do not meet these prerequisites are not eligible for caching.
 ThoughtSpot shows you the reason in the *Caching* tab before you enable it.
 ====
 ////
+
+// SOURCE: SCAL-361481, https://docs.google.com/document/d/1-F0wmfLXkfBRJAfhB05PH_OX-xspGr-0VU0eyVnuf8Q
+[#editions-regions]
+=== Editions and regions
+
+Data Cache is included with ThoughtSpot Analytics Pro and Enterprise Editions and
+ThoughtSpot Embedded Enterprise Edition.
+
+Data Cache is currently available in the following data centers:
+
+[cols="1,2",options="header"]
+|===
+|Cloud provider |Region
+
+|AWS
+|us-east-1 (N. Virginia, USA)
+
+|AWS
+|us-west-2 (Oregon, USA)
+
+|AWS
+|eu-west-1 (Ireland)
+
+|AWS
+|eu-central-1 (Germany)
+|===
+
+Other locations and providers will be made available at ThoughtSpot's sole discretion.
+Listed regions may change at ThoughtSpot's sole discretion.
 
 == Enable caching on a Model
 
@@ -258,10 +289,10 @@ your warehouse.
 the time window you set for a table. Model changes, such as new or unhidden columns,
 appear in the cache at the next refresh.
 
-|Storage
-|A full Model cache copies all tables and all columns entirely, so a practical size
-ceiling applies per Org. For large tables, set a time window. Contact your ThoughtSpot
-representative if you approach storage limits.
+|Storage and compute
+|You can store up to 500 GB of compressed data in the cache, and Data Cache includes
+1,000 compute hours each month. For large tables, set a time window to reduce the
+data you store. See <<usage-limits,Usage limits>>.
 
 |Cluster restore
 |Cached data isn't included in cluster snapshots. After a cluster restore, set up
@@ -271,6 +302,40 @@ caching again.
 |Cache settings aren't part of a Model's TML. After you import a Model, turn caching
 on for it.
 |===
+
+////
+NOTE TO WRITER: The following content was removed or flagged by the doc assistant.
+Reason: SCAL-361481 replaces the general "practical size ceiling" wording with set storage and compute limits (500 GB compressed, 1,000 compute hours per month). The original row was in the Current limitations table above and has been replaced by the "Storage and compute" row and the Usage limits section.
+Action required: Review before publishing. Restore if still applicable, or delete this block to confirm removal.
+
+|Storage
+|A full Model cache copies all tables and all columns entirely, so a practical size
+ceiling applies per Org. For large tables, set a time window. Contact your ThoughtSpot
+representative if you approach storage limits.
+////
+
+// SOURCE: SCAL-361481, https://docs.google.com/document/d/1-F0wmfLXkfBRJAfhB05PH_OX-xspGr-0VU0eyVnuf8Q
+[#usage-limits]
+=== Usage limits
+
+Data Cache lets you upload up to 500 GB of compressed data to the cache.
+Data Cache includes 1,000 compute hours each month as part of the Pro and Enterprise
+Editions. A compute hour is the cumulative query execution time aggregated across all
+queries run on Data Cache.
+
+To track the compute hours you've used this month, go to the *Data Cache* page in the
+*Data workspace*. Compute hours reset every month, and unused compute hours don't carry
+over to the next month.
+
+// TODO: verify with engineering. The source copy shows "[30] days" in brackets. Confirm 30 days is the final value.
+If your usage exceeds these limits, ThoughtSpot notifies you, and you can reduce your
+usage or purchase additional capacity. If your usage still exceeds the limits 30 days
+after notice, ThoughtSpot may limit or suspend your access to Data Cache until your
+usage returns within the limits or you purchase additional capacity. Any limitation or
+suspension applies only to Data Cache and not to other ThoughtSpot services.
+
+If you need more compute hours or storage, contact ThoughtSpot Sales or your AI
+Outcomes Manager.
 
 == Data Cache and aggregate-aware Models
 
