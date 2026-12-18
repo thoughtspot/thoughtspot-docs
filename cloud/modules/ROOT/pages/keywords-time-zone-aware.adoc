@@ -1,9 +1,9 @@
 = Timezone-aware keywords and filters
-:page-last_updated: Dec 14, 2026
+:page-last_updated: 11/19/2019
 :linkattrs:
 :experimental:
 :description: Use keywords to help define a search.
-:jira: SCAL-199692, SCAL-310739, SCAL-315464
+:jira: SCAL-199692, SCAL-310739
 :description: Configure timezone preferences for users and Orgs so that date and time keywords resolve correctly for users in different regions.
 
 ThoughtSpot allows administrators to configure a preferred timezone for individual users, for an Org, or for both. When configured, ThoughtSpot uses this timezone preference when resolving date and time keywords in search queries, Spotter conversations, and Liveboard filters.
@@ -165,78 +165,6 @@ In this approach, the timezone string — for example, `Asia/Kolkata` — is fix
 
 If your data model uses hardcoded timezone values and you want to take advantage of per-user or per-Org timezone configuration, update your passthrough formula to use `ts_var(ts_user_timezone)` instead.
 
-[#pruning-hint]
-=== Improving query performance with a pruning hint
-
-// SOURCE: SCAL-315464; KT to SRE: Sargable date filters (SRE space, page 5356650520)
-// TODO: verify with PM whether to label this feature "Early Access" (KT lists EA 27.1.0.cl, GA NA)
-NOTE: To enable this feature, contact ThoughtSpot Support.
-
-When you filter on a formula that wraps a date column, such as the timezone conversion formulas in this article, your cloud data warehouse must evaluate the formula for every row before it can apply the filter. The warehouse cannot skip the storage partitions that do not match, so even a query for one day of data can scan the whole table.
-
-When this feature is enabled, ThoughtSpot keeps your filter unchanged and adds a second, wider date range on the underlying date column. The warehouse uses the wider range to skip partitions that cannot match. Query results do not change. Only the amount of data that the warehouse scans is reduced.
-
-// TODO: verify with engineering whether customers can choose between "hinted formulas only" and "hinted formulas plus native date arithmetic". Adjust this paragraph accordingly.
-Depending on how the feature is configured for your instance, ThoughtSpot can calculate the wider range automatically for formulas that use the date functions `add_days`, `add_weeks`, `add_months`, `add_years`, `add_minutes`, and `add_seconds`. ThoughtSpot cannot read the SQL inside a passthrough formula, such as the `CONVERT_TIMEZONE` examples in this article. For these formulas, add a pruning hint to tell ThoughtSpot how far the formula can move a date away from its date column.
-
-==== Add a pruning hint to a formula
-
-// SOURCE: PruningHintMapper.java (formulas[].properties.pruning_hint); querygen-tml-based-integration-testing PR #224 (tz_hinted_*_hints.answer.tml)
-// TODO: verify with engineering the exact placement of pruning_hint in Model TML, and add the Model TML example
-Add the `pruning_hint` property to the formula in the TML of a Model or an Answer, and then import the TML. You cannot set a pruning hint in the ThoughtSpot UI.
-
-The following example adds a hint to the timezone formula from the previous sections:
-
-[source,yaml]
-----
-formulas:
-- id: created_local
-  name: created_local
-  expr: sql_date_time_op("CONVERT_TIMEZONE('UTC', {0}, {1})", ts_var(ts_user_timezone), [Order Date])
-  properties:
-    pruning_hint:
-      min_shift: '-26h'
-      max_shift: '26h'
-----
-
-The `pruning_hint` property has the following rules:
-
-[cols="1,3", options="header"]
-|===
-| Property | Description
-
-| `min_shift`
-| The smallest amount by which the formula value can differ from the date column, for example `-26h`.
-
-| `max_shift`
-| The largest amount by which the formula value can differ from the date column, for example `26h`.
-|===
-
-* Write each value as a whole number followed by a unit: `s` (seconds), `m` (minutes), `h` (hours), or `d` (days). The unit is required. A value such as `30` is rejected when you import the TML.
-* Set both `min_shift` and `max_shift`. The `min_shift` value must be less than or equal to the `max_shift` value.
-* For every row, the formula value must fall between the date column plus `min_shift` and the date column plus `max_shift`.
-* For any timezone conversion, use `-26h` and `26h`. This range covers the widest gap between two timezones.
-* The formula must use exactly one `DATE` or `DATE_TIME` column and must return a date. Otherwise, ThoughtSpot ignores the hint.
-* You cannot add a hint to a formula that references a Parameter. ThoughtSpot rejects the TML when you import it. A formula that uses `ts_var(ts_user_timezone)` is supported.
-* A hint applies to the whole formula. To add date arithmetic, such as `add_years`, create a second formula that references the hinted formula, so that ThoughtSpot can account for the arithmetic itself.
-* ThoughtSpot keeps the hint when you export and re-import the TML.
-
-[IMPORTANT]
-====
-A hint that is too narrow causes rows to be silently left out of query results. When in doubt, use a wider range.
-====
-
-==== Limitations
-
-The following cases do not cause incorrect results. ThoughtSpot does not add the wider date range, so the query runs as it did before and the warehouse cannot skip partitions:
-
-* Passthrough formulas without a pruning hint.
-* Formulas built on more than one date column, or that do not return a date.
-* Negated filters, filters that include null values, bucketed filters, and filters on aggregated values.
-// TODO: verify with engineering the wording for period filters on custom fiscal calendars
-* Period filters, such as "last quarter", on a column that uses a custom fiscal calendar.
-* The feature setting applies to the whole instance. You cannot set it for an individual model, Org, or user.
-
 == Daylight Saving Time (DST) Limitation for non-UTC instances
 
 During Daylight Saving Time (DST) transitions, queries using `Last X Hours` or `Next X Hours` filters on datetime columns may fail if the selected time range crosses a DST boundary. Starting in the 26.8.0.cl release, ThoughtSpot displays a generic query error in these cases.
@@ -251,5 +179,3 @@ As a result of this limitation, We strongly suggest you set your instance timezo
 * xref:formula-reference.adoc#passthrough-functions[Formula function reference] — learn more about passthrough functions in ThoughtSpot.
 * link:https://www.iana.org/time-zones[IANA Timezone Database^] — find the correct IANA timezone string for your region.
 * For information about the Variable API, see the REST API Playground in your ThoughtSpot instance.
-// TODO: confirm the xref targets for the TML reference pages
-* xref:tml-models.adoc[TML for Models] and xref:tml-answers.adoc[TML for Answers]: learn more about formula properties in TML.
