@@ -1,0 +1,125 @@
+= Configure CSV upload for your {connection} connection
+:page-last_updated: 12/14/2026
+:linkattrs:
+:experimental:
+:connection: Amazon Redshift
+:description: CSV upload for Amazon Redshift is configured for each connection individually.
+:jira: SCAL-336297
+:csv-toggle-label: Enable CSV Upload for Redshift
+
+
+CSV upload for {connection} is configured for each connection individually.
+When a user uploads a CSV file, ThoughtSpot streams the file to an Amazon S3 bucket that you provide, and {connection} loads it into the destination table using the native COPY command.
+ThoughtSpot deletes the staged file from S3 after every load, whether the load succeeds or fails.
+No uploaded CSV data is stored in ThoughtSpot.
+
+Setting up CSV upload for {connection} has three parts:
+
+. A cluster administrator enables CSV upload for {connection} in Admin settings.
+. You add the S3 and IAM credentials to the {connection} connection.
+. You enable data upload on the connection and choose where uploaded data is created.
+
+[#prerequisites]
+== Prerequisites
+
+Before you configure CSV upload for your {connection} connection, you must have the following:
+
+* A pre-defined database and schema in your {connection} cluster where the uploaded data will be created.
+* An Amazon S3 bucket to use as a staging area for CSV files during the upload process.
+* An AWS IAM user with `s3:PutObject` and `s3:DeleteObject` permissions on the staging bucket. You will need the access key and secret key for this user.
+// TODO: Hima - the Configure data upload window lists S3 buckets using this IAM user. Does the user also need s3:ListAllMyBuckets or s3:ListBucket?
+* An AWS IAM role that is attached to your {connection} cluster and trusted by `redshift.amazonaws.com`, with `s3:GetObject` permission on the staging bucket. You will need the ARN of this role.
+* If your {connection} cluster uses Enhanced VPC Routing, the route table of the cluster's subnet must be associated with an S3 gateway endpoint. Otherwise, {connection} can't read the staged file from S3.
+For details, see <<troubleshooting>>.
+
+include::partial$csv-upload-enable-cluster.adoc[]
+// TODO: Hima - is the Redshift CSV Upload toggle off by default? The PRD says disabled by default, but the SRE KT page says "enabled by default: Y".
+
+[#credentials]
+== Add the S3 and IAM credentials to the connection
+
+ThoughtSpot uses these credentials to list your S3 buckets, stage the CSV file, and run the COPY command.
+Add them before you enable data upload on the connection.
+
+To add the credentials:
+
+. Navigate to *Data workspace* > *Connections*.
+. Select the name of the {connection} connection in which you want to enable CSV upload.
+. Click *Edit*.
+. Select the *Advanced Config* menu to reveal the *Key* and *Value* fields.
+. Add a key and value for each of the following parameters:
++
+[cols="1,3", options="header"]
+|===
+|Key
+|Value
+
+|`accesskey`
+|The AWS access key for the IAM user that uploads the CSV file to S3.
+
+|`secretkey`
+|The AWS secret key for the IAM user that uploads the CSV file to S3.
+
+|`iamrolearn`
+|The ARN of the IAM role attached to the {connection} cluster. {connection} assumes this role to read the staged CSV file from S3 during the COPY command. This must be an IAM role ARN, not an assumed-role or SSO session ARN.
+
+|`region` (optional)
+|The AWS region of the S3 bucket. Required only when the bucket is in a different region than the {connection} cluster.
+|===
++
+NOTE: The `accesskey` and `secretkey` values are masked in the ThoughtSpot UI.
++
+IMPORTANT: These Advanced Config keys are separate from the *Access Key* and *Secret Key* fields that you enter when your connection uses IAM authentication.
+Add `accesskey` and `secretkey` in Advanced Config even if your connection already uses IAM authentication.
+They can be the same values only if that IAM user also has the S3 permissions listed in <<prerequisites>>.
+// TODO: Hima - confirm CSV upload ignores the IAM authentication Access Key and Secret Key fields and reads only the Advanced Config keys.
+
+. Click *Next*, and then click *Update connection*.
+
+If any of the required parameters (`accesskey`, `secretkey`, or `iamrolearn`) is missing, ThoughtSpot returns a `MISSING_CONFIGURATION_VALUE` error that names the missing parameter.
+
+For more information about editing a connection, see xref:connections-redshift-edit.adoc[].
+
+[#configure-upload]
+== Configure data upload for the connection
+
+To configure CSV upload for your {connection} connection:
+
+. Navigate to *Data workspace* > *Connections*.
+. Select the name of the {connection} connection in which you want to enable CSV upload.
+. Click the *More* menu image:icon-more-10px.png[more menu icon] for the connection, and select *Configure data upload*.
+. In the Configure data upload window, select the toggle for *Enable data upload* to enable the feature.
+// TODO: Hima - confirm the fields in the Redshift Configure data upload window and their exact labels. PR #72329 maps Redshift to the bucket dropdown (DESTINATION_BUCKET_LABEL). Are the database and schema menus also shown? Add a Redshift screenshot of this window once confirmed.
+. From the destination bucket menu, select the S3 bucket to use for staging CSV files.
++
+The menu lists the S3 buckets that the IAM user in `accesskey` and `secretkey` can access.
+. From the *Select destination database* menu, select the {connection} database where you want to create the uploaded CSV data.
+. From the *Select destination schema* menu, select the schema where you want to create the uploaded CSV data.
+. Select *Save*.
+
+You can change these settings later by selecting *Configure data upload* again.
+
+[#troubleshooting]
+== Troubleshooting
+
+CSV upload fails with an S3 connectivity timeout::
+If CSV upload fails after about 50 seconds with an S3 connectivity timeout, check whether your {connection} cluster has Enhanced VPC Routing enabled.
+With Enhanced VPC Routing, {connection} reaches S3 through your VPC, so the route table of the cluster's subnet needs a route to an S3 gateway endpoint.
++
+To fix this, associate the subnet's route table with an S3 gateway endpoint in your VPC.
+If your VPC already has an S3 gateway endpoint for other subnets, add this route table to that endpoint.
+For details, see the https://docs.aws.amazon.com/redshift/latest/mgmt/enhanced-vpc-routing.html[Amazon Redshift Enhanced VPC Routing documentation^].
+
+'''
+> **Related information**
+>
+> * xref:connections-redshift-add.adoc[Add a {connection} connection]
+> * xref:connections-redshift-edit.adoc[Edit a {connection} connection]
+> * xref:connections-redshift-csv-upload.adoc[Upload a CSV file in your {connection} connection]
+> * xref:connections-redshift-remap.adoc[Remap a {connection} connection]
+> * xref:connections-redshift-external-tables.adoc[Query external tables from your {connection} connection]
+> * xref:connections-redshift-delete-table.adoc[Delete a table from a {connection} connection]
+> * xref:connections-redshift-delete-table-dependencies.adoc[Delete a table with dependent objects]
+> * xref:connections-redshift-delete.adoc[Delete a {connection} connection]
+> * xref:connections-redshift-deactivate.adoc[]
+> * xref:connections-redshift-reference.adoc[Connection reference for {connection}]

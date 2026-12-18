@@ -1,0 +1,293 @@
+= Optimize your data model
+:page-last_updated: Dec 9, 2026
+:author: Naomi, Mark
+:linkattrs:
+:experimental:
+:page-aliases: spotter-worksheet-model.adoc
+:description: Set yourself up for success by optimizing your data model configuration.
+:jira: SCAL-228500, SCAL-232768, SCAL-243503, SCAL-240422, SCAL-251986, SCAL-264258, SCAL-269995, SCAL-300551, SCAL-344923, SCAL-357250, SCAL-340341
+
+
+
+
+Set yourself up for success by optimizing your data model configuration. By taking the time to prepare your data for use with our AI systems, you gain more accurate responses to your questions.
+
+
+
+
+There are several steps you can take to optimize Models and significantly improve Spotter accuracy. These steps include:
+
+
+
+* Reducing Model size to fewer than fifty columns.
+* Using human-readable and unique column names.
+* Turning on *Indexing* for relevant columns.
+* Adding synonyms for columns that have other nicknames or internal terms.
+
+
+Best practices for Spotter Models include paying attention to column names (making sure column names are intuitive and accurate to the terminology your business users use), synonyms (adding relevant synonyms for column names where users might use different terms for the same thing), column availability (ensuring that all data columns required to answer user queries are present in the Model, and that you don’t have excess columns that aren’t relevant), and column descriptions (providing clear column descriptions to aid Spotter’s understanding).
+
+
+== Prefer wider tables versus longer tables
+
+This approach helps structure your data to provide the semantic model with more meaningful context.
+
+Long table structure (less recommended):: In a long table, you have generic "metric" and "value" columns. The actual business metric (for example, sales, profit) is stored as a value within a row.
+Example;;
++
+[options="header"]
+|===
+| Date | Metric | Value
+
+| 2023-01-01 | Sales | 100
+
+| 2023-01-01 | Profit | 20
+
+| 2023-01-01 | Quantity | 50
+|===
+
+Wide table structure (recommended):: The recommended approach is to flatten the table so that each distinct business metric becomes its own column.
+Example;;
++
+[options="header"]
+|===
+| Date | Sales | Profit | Quantity
+
+| 2023-01-01 | 100 | 20 | 50
+
+|===
+
+
+== Guidelines for column names
+
+
+
+
+[cols="1,1",options="header"]
+|===
+| Guideline | Example
+
+| Avoid similar column names
+| For "Show customers by product", Spotter cannot tell whether to use Product Line or Product Type
+
+| Use user-friendly names over abbreviations and domain-specific terms
+| For "Show the number of policies created last month", Spotter cannot tell plc_date from crt_date
+
+| Avoid mismatch between column names and data type
+| A column named weeks with values Week 1, Week 2 confuses date queries. Rename it Week number
+
+| Avoid mismatch between column values and data type
+| order_date with values like 01 Jan 20 set to text: change it to the date type
+
+| Use spaces as delimiters in column names
+| Avoid brackets and emojis
+
+| Avoid overlap in column names and keywords
+| A column named Sales growth competes with the growth keyword in "sales growth month on month"
+
+| Avoid column names that start with numbers
+| Numbers in the middle of the title are fine
+
+| Avoid special characters (such as ], &) in column and formula names
+| Profit % is acceptable where needed for readability
+|===
+
+
+
+
+== Guidelines for column descriptions
+
+
+Clear, concise column descriptions help Spotter interpret a column's meaning, values and intended use. They also help end users understand what each column represents.
+
+We recommend the following workflow:
+
+. Write clear, user-focused column descriptions.
+. Generate xref:spotter-ai-context.adoc[AI Context]. This feature uses your descriptions, column names, and values.
+. Review and refine the AI Context with AI-specific instructions.
+
+*Column descriptions versus AI Context.* Column descriptions are written for end users and explain what the data represents. Spotter uses them when AI Context is absent. AI Context is for the AI: it tells Spotter how to interpret a column and its values. Decisions that span columns belong in the Ontology. See xref:spotter-where-to-write-context.adoc[Where to write context].
+
+[cols="1,1",options="header"]
+|===
+| Guideline | Example
+
+| Focus on end users
+| Write for someone unfamiliar with your data model
+
+| Provide meaningful descriptions
+| "ACV": "Annual Contract Value, representing total revenue from contracts over a year."
+
+| Pass contextual information to refine filtering logic
+| "Represents date months in 'mmm' format (e.g., Jan). Use when filtering by month."
+
+| Say how to use or avoid a column
+| "Indicates whether an account is active (TRUE = active, FALSE = inactive). Use for filtering active accounts."
+
+| Keep descriptions concise (maximum 400 characters)
+| Aim for about 200 characters for the best AI Context generation
+|===
+
+
+== Guidelines for synonyms
+
+
+
+
+Define synonyms for common terms:: Name the column with the most common term, and add the others as synonyms. For example, name the column Sales and add turnover and revenue as synonyms, so Spotter picks it when users ask for any of the three.
+
+Avoid overlap in synonyms and column names:: For "Show the total expenses for last month", a column named Costs with the synonym Expense competes with a column named Material Expenses.
+
+
+
+
+
+
+
+
+== Guidelines for date columns
+
+
+
+
+Avoid adding multiple date columns:: Keep date columns to the minimum needed. Keywords such as "growth" rely on date columns, which makes the choice harder when there are several. If your Model has more than two date columns, build Answers and Liveboards that use the specific date columns. This helps Spotter understand the relationships between columns and pick the right date column.
+
+Default aggregation granularity in TML:: To set a different default aggregation granularity, set `+default_date_bucket+` for each date column in the Model TML. For example, with `+DAILY+` on Order Date, "Display the trend of orders" shows a daily trend by default.
+
+
+
+== Guidelines for indexing columns
+
+
+[cols="1,1",options="header"]
+|===
+| Guideline | Why
+
+| Index the columns users query
+| For "Show sales for Metformin", Spotter needs indexed values to know Metformin is a Drug Name, not an Area or Vendor. If you see no value suggestions in Search data, Spotter likely cannot pick those values
+
+| Always disable indexing for PII
+| Personally identifiable data must not be indexed
+
+| Avoid indexing unused columns with overlapping values
+| "Washington" in both District and State confuses "Show sales for Washington area"
+
+| Avoid indexing descriptive text columns
+| Long text confuses column selection
+
+| Index low-cardinality columns
+| They are cheap to index and often queried
+
+| Create formulas or Sets for high-cardinality columns
+| Avoids indexing issues and improves accuracy
+|===
+
+
+[#optimize-spotter]
+=== Use Spotter optimization to enable indexing
+
+
+Indexing lets ThoughtSpot retrieve sample values for attribute columns. Those values, with the column name, help Spotter understand the column and map the value in a question to the right column. Spotter optimization lists columns that are not indexed and lets you index them.
+
+NOTE: You must have permission to edit tables in the Model to use Spotter optimization.
+
+
+. In the Data workspace, select the Model you want to optimize.
+. In the Model, click the *More* menu image:icon-more-10px.png[more menu icon image], and select *Enable Spotter*.
+. Click the *Spotter optimization* tab.
+
+. Under *Enable indexing*, click *View suggestions*. The *Optimize for Spotter* window appears with a list of columns that are not currently indexed. Click *Optimize*.
+
+[#optimize-liveboard]
+=== Use Spotter optimization to learn from Liveboards
+
+. Navigate to the desired Model in the Data workspace. If the Model does not have Spotter enabled, click the More menu image:icon-more-10px.png[more icon] and select *Enable Spotter*.
+
+. Select the Spotter optimization tab. Under *Add memory from Liveboards, click *Add memory*.
++
+[.bordered]
+image::model-add-memory.png[Add Liveboard memory]
+
+. In the *Add memory from Liveboards* pop-up, select the desired Liveboard and click *Next*.
++
+[.bordered]
+image::add-memory-popup.png[Add memory from Liveboards]
+
+. (Optional) Use the *Add context* text box to write any context to help Spotter interpret the memory it builds from the Liveboard. In the *Select data models* box, select any additional data models you'd like to link to the Liveboard memory.
+
+. Click *Add memory*. Once the memory is generated, ThoughtSpot will let you know. Click *View progress* to watch as memory generates from your selected sources.
+
+See xref:spotter-liveboard-learn.adoc[Learn from Liveboards].
+
+=== Use Spotter optimization to fix date value issues
+
+
+
+. In the Data workspace, select the Model.
+. In the Model, click the *More* menu image:icon-more-10px.png[Chart configuration icon image], and select *Enable Spotter*.
+. Click the *Spotter optimization* tab.
+
+
+. Under *Fix date value issues*, click *View suggestions*, then *Optimize*.
+
+
+
+
+
+=== Use Spotter optimization to fix column type mismatches
+
+
+Setting the correct type for columns (like attribute or measure) helps Spotter interpret the data and apply aggregations correctly.
+
+
+. In the Data workspace, select the Model.
+. In the Model, click the *More* menu image:icon-more-10px.png[Chart configuration icon image], and select *Enable Spotter*.
+. Click the *Spotter optimization* tab.
+
+
+. Under *Fix column type mismatches*, click *View suggestions*, then *Optimize*.
+
+////
+=== Use Spotter optimization to learn from Liveboards [.badge.badge-beta]#Beta#
+
+Learning from Liveboards helps Spotter learn reusable context from selected Liveboards and apply that context while answering questions on related data models.
+
+. In the Data workspace, click the name of the Model you want to optimize for Spotter.
+. In the Model, click the *More* menu image:icon-more-10px.png[Chart configuration icon image], and select *Enable Spotter*.
+. Click the *Spotter optimization* tab.
+
+
+. Under *Learn from liveboard*, click *Learn*.
+
+For more information, see xref:spotter-liveboard-learn.adoc[].
+////
+
+[#spotter]
+=== Launch Spotter
+
+You can now directly navigate from a Model to a Spotter chat or Search data window with that Model pre-selected as the source. To do so, navigate to the Model in the Data workspace, click *Explore*, and select *Spotter* or *Search data* from the dropdown.
+
+++++
+<br>
+<div class="border">
+<script src="https://fast.wistia.com/player.js" async></script><script src="https://fast.wistia.com/embed/3brj9eumqh.js" async type="module"></script><style>wistia-player[media-id='3brj9eumqh']:not(:defined) { background: center / contain no-repeat url('https://fast.wistia.com/embed/medias/3brj9eumqh/swatch'); display: block; filter: blur(5px); padding-top:48.33%; }</style> <wistia-player media-id="3brj9eumqh" aspect="2.0689655172413794"></wistia-player>
+</div>
+++++
+
+
+==== Troubleshooting
+
+
+If it is not possible to fully optimize the Model, or there are additional recommended steps before optimizing, one of the following messages appears:
+
+
+* *"Some columns were not updated"* lists columns that could not be indexed. Ask your ThoughtSpot administrator for edit access to the underlying table.
+* *"Optimize for Spotter"* appears when more optimization steps are recommended.
+
+'''
+> **image:tsu-logo.png[ThoughtSpot Training,role=light-only,width=400]image:tsu-logo-dark.png[ThoughtSpot Training,role=dark-only,width=400]**
+>
+> * We highly recommend that you register for the free Spotter Administration course in ThoughtSpot University that covers the information in this article, and watch the https://training.thoughtspot.com/spotter-administration/2499379[Setting Up Models for Spotter^] lesson.
+> * See other training resources at https://training.thoughtspot.com/[ThoughtSpot University^].
+
+'''

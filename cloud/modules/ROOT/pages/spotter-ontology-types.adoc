@@ -1,0 +1,242 @@
+= Ontology types
+:page-last_updated: Dec 9, 2026
+:author: Naomi
+:page-layout: default-cloud-spotter-3
+:linkattrs:
+:experimental:
+:jira: SCAL-357250
+:description: Every item in the Ontology has one of five types.
+
+Every item in the Ontology has one of five types. The type decides when Spotter uses the item, so knowing the types tells you what Spotter will do with what you add. Items also link to each other, and the Graph view shows those links.
+
+[#at-a-glance]
+== At a glance
+
+[cols="1,1,1",options="header"]
+|===
+| Type | Holds | When Spotter uses it
+
+| Business definitions
+| What a word, value, segment or period means in your business
+| When the question uses the word
+
+| Metrics
+| A named calculation with one formula
+| When the question names the metric or a synonym
+
+| Answer plans
+| The steps to answer one recurring question
+| When the question matches the plan's question
+
+| Data guides
+| Facts about the data: what one row is, coverage, gaps, freshness
+| When the question touches the data it describes
+
+| Agent instructions
+| How Spotter should act: rules, defaults, and what to do for a topic
+| Depends on the wording
+|===
+
+Each item belongs to one scope: a data model or an analyst (an Org scope is coming soon). Everyone who asks there gets it. Personal memory is separate and is not a type.
+
+[#the-five-types]
+== The five types
+
+[#business-definitions]
+=== Business definitions
+
+The business vocabulary: what a word, value, segment or time phrase means, so Spotter resolves it instead of guessing.
+
+[cols="1,1",options="header"]
+|===
+| Example | Kind
+
+| "Last week" means the 7 days ending last Sunday, not the last 7 days
+| Time phrase
+
+| "Open opportunities" excludes the stages Closed Won, Dead, Renewed, Churned and Closed
+| Segment
+
+| "Churn" covers churned and downgraded accounts
+| Term
+|===
+
+*Not included as a business definition:* a calculation is a metric. "Use last week when no date is given" is an agent instruction.
+
+[#metrics]
+=== Metrics
+
+A number the business tracks, with one formula. Each metric has a title, synonyms, a definition, the formula, and a unit. If it could be one column in the search bar, it is a metric.
+
+[cols="1,1",options="header"]
+|===
+| Example | Formula
+
+| Hit Rate %
+| Won opportunities ÷ (Won + Lost and Cancelled) × 100
+
+| Revenue, also called "sales"
+| Sale Value, excluding VAT
+
+| Churned ARR
+| -sum(arr_change) where change_type is churn or downgrade
+|===
+
+*Not included as a metric:* "Win rate by region last quarter" is an answer plan that uses the metric.
+
+[#answer-plans]
+=== Answer plans
+
+The worked route to a recurring question: the question, the task and its steps, each step as search tokens or a verified query. An answer plan is more specific than a general agent instruction, so it wins when the two disagree.
+
+[cols="1,1",options="header"]
+|===
+| Question | Plan
+
+| "What is ARR for the last 5 years?"
+| Sum ARR by fiscal year for the last 5 years, as a column chart
+
+| "P&L summary"
+| Show Total Sales, Gross Profit, SG&A Expense, EBITDA and Operating Profit
+
+| "What was churn last quarter?"
+| Filter change_type to churn and downgrade, filter close_date to last fiscal quarter, sum Churned ARR by month
+|===
+
+*Not included as an answer plan:* a single calculation is a metric, which the plan uses. A rule for many questions is an agent instruction.
+
+[#data-guides]
+=== Data guides
+
+Facts about the data itself: what one row is, what the model covers, joins, value formats and freshness. No choices.
+
+[cols="1,1",options="header"]
+|===
+| Example | Kind
+
+| One row per shipment per KPI type. A plain count of shipments overcounts
+| Structure
+
+| Data has a 2-week lag
+| Freshness
+
+| This model has no revenue, ARR or time-tracking data
+| Coverage
+|===
+
+*Not a data guide:* "Exclude bookings before 2022" is a choice, so it is an agent instruction. Test: remove "always" and "by default". If a fact remains, it is a data guide.
+
+[#agent-instructions]
+=== Agent instructions
+
+A choice about how Spotter acts on this data model or analyst: what to refuse, what to assume when the user leaves something out, when to ask, and how the answer reads. Spotter reads the wording to decide how it applies.
+
+[cols="1,1,1",options="header"]
+|===
+| If you write | Spotter applies it | Example
+
+| "Never…", "Do not…" (refusals, privacy, compliance)
+| To every question. It holds even if the user or an answer plan asks otherwise
+| "Do not answer questions about individual salaries."
+
+| "Always…", "By default…", "Unless asked…" (defaults, format, tone)
+| To every question. The user's question can override it
+| "Use last month when no date is given."
+
+| "When someone asks about…", "For … questions" (a topic)
+| Only when the question touches that topic
+| "If someone asks about bugs without a team, ask which team."
+|===
+
+*Not an agent instruction:* a fact about the data is a data guide. What a word means is a business definition.
+
+IMPORTANT: A rule that never bends is still guidance, not security. To keep data from someone, use row-level and column-level security.
+
+Keep column choices out of "never" rules. "Never use Created Date for bookings" works better as a topic instruction, "For bookings, use Close Date", plus AI Context on both columns.
+
+[#which-type-ask-in-this-order]
+== Which type? Ask in this order
+
+The first yes wins.
+
+. Does it say what a word, value or number means? A *metric* if it has a formula. Otherwise a *business definition*.
+. Is it the way to answer one recurring question? An *answer plan*.
+. Is it a fact about the data itself? A *data guide*.
+. Does it tell Spotter how to act? An *agent instruction*. The wording sets how it applies.
+
+One sentence with two ideas becomes two items. "ARR excludes one-time fees; always show it in USD" is a business definition plus an agent instruction.
+
+[#how-the-types-connect-the-graph]
+== How the types connect: the graph
+
+Ontology items are not a flat list. They point at each other, and at the columns of the data model.
+
+.Answer plans use metrics, metrics use business definitions, and only metrics and answer plans read columns. The Graph view on the Ontology page draws the same picture for your data
+image::ontology-graph.png[Ontology graph. Two answer plans use the metric Churned ARR. Churned ARR and Net revenue retention use the business definition Churn. Churned ARR reads arr_change and change_type, Net revenue retention reads arr_change, and the answer plans read close_date and region. A data guide is related to Churned ARR and an agent instruction is related to Churn.]
+
+[cols="1,1,1",options="header"]
+|===
+| Link | From → to | Example
+
+| Uses
+| Answer plan → metric, metric → business definition
+| "What was churn last quarter?" and "Churn by region this year" both use Churned ARR, which uses the definition of Churn. Net revenue retention uses Churn too
+
+| Reads
+| Metric or answer plan → data model columns
+| Churned ARR reads arr_change and change_type; Net revenue retention reads arr_change. "What was churn last quarter?" reads close_date; "Churn by region this year" reads region
+
+| Related
+| Items on the same topic, such as a data guide and the metric it explains, or an agent instruction and the definition it governs
+| The data guide "One row per account per ARR change" is related to Churned ARR; "Never name accounts in churn answers" is related to Churn
+
+| Can answer
+| Item → questions it helps answer
+| Churned ARR can answer "How much ARR did we lose in EMEA?"
+|===
+
+[#how-links-help-the-agent]
+=== How links help the agent
+
+* *One chain, not a guess.* For "What was churn last quarter?", the answer plan points at the metric Churned ARR, the metric points at the definition of Churn, and the metric and the plan name the columns they read. Spotter works from that chain instead of rebuilding the logic from scratch.
+* *Fix once, applied everywhere.* Change the definition of Churn and every metric and answer plan that uses it picks up the change. Nothing is restated in two places, so nothing drifts.
+* *Close questions still land.* An answer plan matches one question. For a similar question ("churn in EMEA this quarter"), the metric and definition it links to still give Spotter the right formula and filters.
+* *Conflicts are visible.* Two Liveboards that define the same metric differently show up as two related nodes, so you can choose one.
+
+[#open-the-graph-view]
+=== Open the Graph view
+
+. Go to *Data workspace > Ontology layer > Ontology*.
+. Select *Graph* next to the page title.
+
+Each item is a node, in a column by type, with a line for each link. Select a node to open its details: its lines turn blue and unrelated nodes fade. Zoom in, zoom out, or fit to screen. Filters still apply, so filter by a data model to see only its graph. See xref:spotter-memory-manage.adoc[Manage Ontology].
+
+[#what-does-not-belong-in-the-ontology]
+== What does not belong in the Ontology
+
+[cols="1,1,1",options="header"]
+|===
+| Kind | Example | Put it here instead
+
+| Column descriptions and synonyms
+| "Fiscal quarter label, e.g. Q2 FY26." region: geo, territory
+| AI Context and synonyms on the data model
+
+| Access control
+| "Anonymize Employee Name for non-admin users."
+| Row-level and column-level security
+
+| Workarounds for a product limit
+| "Never use group_aggregate in any answer."
+| Report it to ThoughtSpot Support
+
+| Something about one person
+| "When I say my accounts, I mean EMEA enterprise."
+| Personal memory
+|===
+
+[#next]
+== Next
+
+* xref:spotter-ontology-learn.adoc[Learning the Ontology]
+* xref:spotter-when-sources-disagree.adoc[When sources disagree]

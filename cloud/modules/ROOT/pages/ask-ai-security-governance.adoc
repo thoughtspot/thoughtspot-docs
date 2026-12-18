@@ -1,0 +1,32 @@
+= Ask AI security and data governance
+:page-last_updated: Dec 17, 2026
+:linkattrs:
+:experimental:
+:page-layout: default-cloud
+:description: Learn how Ask AI works within ThoughtSpot's existing security and governance model.
+
+Ask AI is designed to operate within ThoughtSpot's existing security and governance model. The following table shows what data Ask AI sends to its hosted MCP server.
+
+[cols="5,6,4,5,15" options="header" stripes="even"]
+|===
+|Surface |Authentication required |RLS/CLS enforced |Connects to ThoughtSpot instance |Data sent to MCP server
+|*ThoughtSpot documentation site*
+|No
+|N/A
+|No
+|User queries. No authentication or instance data is required. The documentation site surface is publicly accessible.
+|===
+
+== ThoughtSpot access controls and governance
+
+Ask AI does not bypass or modify ThoughtSpot's existing access control model. When Ask AI executes operations against your ThoughtSpot instance via the `execute-thoughtspot-code` tool, it acts as the authenticated user whose session token is in use, and can perform both read and write operations permitted to that user.
+
+Because code executes as the authenticated user, write operations, such as create, update, delete, and share, generate the same audit log entries as equivalent REST API calls made directly by that user. For details on the events captured and how to retrieve them, see xref:audit-logs.adoc[Audit logs] and https://developers.thoughtspot.com/docs/logs-api-v1[Audit logs API^].
+
+NOTE: Ask AI performs operations as the authenticated user. Grant Ask AI access only to accounts with the minimum permissions required for the intended use case.
+
+== Limitations
+
+* Responses from Ask AI are determined by the features and parameters currently supported in the Visual Embed SDK, REST API, and official ThoughtSpot documentation. Ask AI cannot generate code or solutions that rely on unsupported or undocumented features.
+* Ask AI can generate code samples for the most common use cases. Scenarios that require advanced customization or highly specialized workflows may require manual intervention or additional coding beyond what Ask AI provides.
+* Ask AI is not intended for querying data models or interpreting definitions such as measures and attributes in your metadata objects.

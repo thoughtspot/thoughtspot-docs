@@ -1,0 +1,209 @@
+= Personal memory
+:page-last_updated: Dec 9, 2026
+:author: Naomi
+:linkattrs:
+:experimental:
+:description: Personal memory is what Spotter knows about you specifically: your role, your context, and your preferences.
+:jira: SCAL-320863, SCAL-344816, SCAL-357250
+:page-layout: default-cloud
+
+Personal memory is what Spotter knows about you: your role, your context and your preferences. It is not about your data; it is about you as a user. Personal memory applies only to your sessions and does not affect how Spotter answers anyone else.
+
+Every user builds personal memory through conversation. You teach Spotter by stating what you want it to know. Spotter does not learn from your query patterns passively: nothing is saved unless you tell it explicitly.
+
+You can turn personal memory off or on at any time from the Spotter settings icon, with the *Personal memory* toggle.
+
+NOTE: Spotter saves personal context only when you state it clearly, for example "Remember I'm Head of CS for EMEA" or "Always show me tables." Conversations without explicit instructions do not create personal memory.
+
+[#the-ontology-versus-personal-memory]
+== The Ontology versus personal memory
+
+[cols="1,1,1",options="header"]
+|===
+| | The Ontology | Personal memory
+
+| Built by
+| Users with edit rights on the data model, Liveboard learning and self-learning
+| Any user
+
+| Applies to
+| All users on that data model
+| You only
+
+| Covers
+| Business definitions, metrics, answer plans, data guides, agent instructions
+| Role, preferences, personal context
+
+| Managed via
+| Ontology page
+| Conversation
+
+| Example
+| "Revenue excludes returns"
+| "I'm Head of CS for EMEA, focused on renewals"
+|===
+
+[#two-layers-of-personal-memory]
+== Two layers of personal memory
+
+Personal memory has two layers, applied at different times.
+
+[#layer-1-your-profile]
+=== Layer 1: Your profile
+
+Who you are and how you want to work with Spotter, whichever data model you query. Your profile comes with you in every session.
+
+[cols="1,1",options="header"]
+|===
+| What you tell Spotter | How it helps
+
+| "I'm Head of CS for EMEA, focused on renewals"
+| Frames every response through a CS leadership lens
+
+| "I manage a team of 6 CSMs"
+| Scopes team-level queries to your team
+
+| "I prefer tables over charts for trend data"
+| Returns tables by default
+
+| "Keep answers concise. I don't need long explanations"
+| Leads with the answer, skips preamble
+
+| "Always show me month-over-month, not absolute numbers"
+| Applies MoM framing without asking
+
+| "Respond in French"
+| Responds in your preferred language
+|===
+
+[#layer-2-data-model-specific-personal-context]
+=== Layer 2: Data model-specific personal context
+
+Your preferences, scoping and definitions for one data model. This layer applies only when you query that model.
+
+[cols="1,1",options="header"]
+|===
+| What you tell Spotter | How it helps
+
+| "When I ask about pipeline, I mean EMEA only" (GTM model)
+| Filters pipeline queries to EMEA on GTM
+
+| "For me, performance means revenue attainment vs. quota" (GTM model)
+| Uses your definition, not the default
+
+| "Churn for me means logo churn, enterprise accounts only" (CS model)
+| Applies your definition on CS data
+
+| "My accounts are my 30 EMEA enterprise accounts" (CS model)
+| Filters correctly when you say "my accounts"
+|===
+
+Personal terms can differ across data models. Spotter keeps them separate and applies the right one for the Model you query.
+
+[cols="1,1,1",options="header"]
+|===
+| Term | On the GTM model | On the CS model
+
+| "Performance"
+| Revenue attainment vs. quota
+| Renewal rate and NPS
+
+| "Churn"
+| Not set
+| Logo churn, enterprise accounts only
+
+| "Pipeline"
+| EMEA open opportunities only
+| Not set
+|===
+
+How Spotter fetches personal memory:
+
+....
+Querying the GTM data model?
+  ✓ Your profile           always fetched
+  ✓ Your GTM preferences   fetched because GTM is in scope
+  ✗ Your CS preferences    not fetched (not in scope)
+....
+
+There is no fixed list of what is worth teaching. If telling Spotter something about yourself would change how you want it to answer, it is worth saving.
+
+[#how-to-teach-spotter]
+== How to teach Spotter
+
+State what you want Spotter to know. It saves it and confirms.
+
+What triggers a save:
+
+* "Remember I'm Head of CS for EMEA focused on renewals"
+* "Always show me tables, not charts"
+* "My renewal target is 95%, not the team's 85%"
+* "When I say 'my accounts', filter to my EMEA book"
+
+Vague statements do not trigger a save. "That looked off" or "I want better answers" are not saved; Spotter needs explicit intent.
+
+*What Spotter confirms.* A *Personal memory updated* card appears in the chat, and Spotter says what it saved:
+
+[NOTE]
+.User:
+====
+"Always show me results in a table. And remember my region is EMEA."
+
+*Spotter:* "Got it. I've saved two things to your personal memory: output format set to table, and your region set to EMEA."
+====
+
+*Teach once, applied in every session after.* In session 1 you say "Remember I'm Head of CS for EMEA. My focus is renewals and adoption." In session 2, you ask "How are my accounts doing this quarter?" and Spotter applies the EMEA filter and leads with renewal risk, with no re-explaining.
+
+[#how-memory-is-applied]
+== How memory is applied
+
+Personal memory is one of the kinds of context Spotter assembles for every answer, fetched by relevance per question. Personal memory sits above the Ontology for scope and rendering; the Ontology holds the definitions everyone gets. For the full order, including Spotter instructions and data model semantics, see xref:spotter-when-sources-disagree.adoc[When sources disagree].
+
+NOTE: Behavior for soft preference conflicts between Spotter instructions and personal memory is not guaranteed to be consistent in this release.
+
+[#what-does-spotter-know-about-you]
+== What does Spotter know about you?
+
+Ask Spotter: _"What do you know about me?"_ It summarizes your saved personal memory.
+
+To understand why an answer was personalized, ask: _"Why did you filter to EMEA?"_ Spotter explains which saved context it applied.
+
+[#correcting-and-deleting-personal-memory]
+== Correcting and deleting personal memory
+
+Both happen in conversation.
+
+* *Correct:* state the updated information. _"My region is now DACH, not EMEA."_ Spotter replaces the old entry and confirms.
+* *Delete one item:* _"Forget that my region is EMEA."_ or _"Delete my output format preference."_
+* *Clear all personal memory:* from user settings.
+
+[#permissions-summary]
+== Permissions summary
+
+[cols="1,1",options="header"]
+|===
+| Action | Who can do it
+
+| Write personal memory from conversation
+| Any user
+
+| View own personal memory
+| Any user. Ask Spotter: "What do you know about me?"
+
+| Correct or delete own personal memory
+| Any user, in conversation
+
+| Turn personal memory off for themselves
+| Any user (Personal memory toggle)
+
+| View another user's personal memory
+| Not available in this release
+|===
+
+'''
+> **image:tsu-logo.png[ThoughtSpot Training,role=light-only,width=400]image:tsu-logo-dark.png[ThoughtSpot Training,role=dark-only,width=400]**
+>
+> * We highly recommend that you register for the free Spotter Administration course in ThoughtSpot University that covers the information in this article, and watch the https://training.thoughtspot.com/spotter-administration/2534691[Personal Memory^] lesson.
+> * See other training resources at https://training.thoughtspot.com/[ThoughtSpot University^].
+
+'''

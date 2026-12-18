@@ -1,0 +1,140 @@
+= Set up column security rules
+:page-last_updated: Nov 22, 2026
+:linkattrs:
+:experimental:
+:description: In this article, you learn how to set up column security rules.
+:jira: SCAL-301699, SCAL-311897
+
+Use column security rules to protect sensitive columns in a table and control who can access them. You must be a table owner or administrator to complete these steps.
+
+[NOTE]
+====
+Column security rules is an opt-in feature and must be enabled before you can use it.
+
+* If you are a ThoughtSpot *administrator*, contact {support-url} to request enablement for your instance.
+* If you are a *business user or analyst* and do not see the *Manage access* option, contact your ThoughtSpot administrator.
+====
+
+// SOURCE: SCAL-311897 OTP (TC 227845: legacy CSR UI to ABAC UI)
+// TODO: verify with engineering — that the Add columns and Manage access UI is shown only when attribute-based rules are not enabled
+NOTE: The following procedures apply when attribute-based rules are not enabled on your instance. If they are enabled, the *Column Security* tab uses the *Secure column* option. See <<secure-attribute-rule,Secure columns with an attribute-based rule>>.
+
+== Mark a column as protected
+
+. From the left-hand navigation, go to *Data workspace*.
+. Open the table you want to configure.
+. Select the *Column Security* tab. Click *Add columns*.
+. The *Add columns* window appears.
++
+[.bordered]
+image::csr-add-columns.png[Add columns window]
+. Select the column you want to protect and click *Save*.
+
+The column is now protected. Until you assign at least one group to it, only the table owner and administrators can access it.
+
+[IMPORTANT]
+====
+Protecting a column with no group assignments makes it inaccessible to all other users immediately. Make sure to assign groups in the next step before saving if you do not want to block access.
+====
+
+== Assign groups to a protected column
+
+. Open the table in *Data workspace*.
+. Click *Column Security*.
++
+The Column Security tab shows all columns in the table and the groups that have access to each protected column.
+. Click *Manage access*. The *Add user groups* window appears.
++
+[.bordered]
+image::csr-add-user-groups.png[User groups window]
+. Search for and select the groups that should have access to this column.
+. The group appears in the matrix of column security rules. Select the access toggle for the column and set it to *Has access*.
++
+[.bordered]
+image::csr-toggle.png[Column security rules toggle]
+. Click *Save*.
+
+Users in the selected groups can now access the protected column, provided they also have access to the table itself.
+
+== View all column security rules on a table
+
+. Open the table in *Data workspace*.
+. Select the *Column security* tab.
+
+The panel displays a matrix of your protected columns and their assigned groups. You can filter and sort the list to review your configuration.
+
+== Remove a group from a protected column
+
+. Open the table in *Data workspace*.
+. Select the *Column security* tab.
+. Select the toggle in the column security matrix for the column you want to edit. Set it to *No access*.
+. Click *Save changes*.
+
+== Remove protection from a column
+
+. Open the table in *Data workspace*.
+. Select the *Column security* tab.
+. Select the checkbox next to the column you want to edit. Click *Remove*.
+. Click *Save changes*.
+
+The column is no longer protected. All users with table access can now see it, subject to the table's existing sharing settings.
+
+[NOTE]
+====
+Removing protection from a column also removes all group assignments for that column. If you re-enable protection later, you will need to reassign groups.
+====
+
+[#secure-attribute-rule]
+== Secure columns with an attribute-based rule
+
+// SOURCE: SCAL-344932, SCAL-344931 (QA repro steps on 26.12.0.cl)
+// TODO: verify in the UI — step order, and the label of the final button for the Variables path
+Attribute-based rules must be enabled for your instance. To enable this feature, contact {support-url}. For how rules work, see xref:column-security-rules.adoc#attribute-based-rules[Attribute-based rules].
+
+To secure columns with an attribute-based rule:
+
+. Open the table in *Data workspace*.
+. Select the *Column Security* tab.
+. Click *Secure column*.
+. Select the columns that you want to protect.
+. Select *Variables*, and click *Next*.
+. Enter a name for the rule.
+. Enter the rule expression. For example, `'HR' in ts_var(department)`.
++
+As you type, the editor suggests variables and functions.
+. Click *Secure*.
+
+Users for whom the expression is true can now access the protected columns, provided they also have access to the table itself.
+
+== Secure columns with a group-based rule
+
+// SOURCE: SCAL-344932 (QA repro steps on 26.12.0.cl)
+If attribute-based rules are enabled for your instance, follow these steps to secure columns for groups:
+
+. Open the table in *Data workspace*.
+. Select the *Column Security* tab.
+. Click *Secure column*.
+. Select the columns that you want to protect.
+. Select *User groups*, and select the groups that should have access.
+. Click *Secure*.
+
+NOTE: Group-based rules secure columns in the current Org only. They are not enforced in Orgs that the table is published to. To protect columns on a table that you publish, use an attribute-based rule. For more information, see xref:column-security-rules.adoc#csr-publishing[Column security rules and publishing].
+
+== Edit a column security rule
+
+// SOURCE: SCAL-344931 (QA repro steps on 26.12.0.cl)
+. Open the table in *Data workspace*.
+. Select the *Column Security* tab.
+. Find the rule that you want to change, and select *Rule actions* > *Edit*.
+. Change the rule name, the protected columns, or the rule expression.
+. Click *Save changes*.
+
+////
+NOTE TO WRITER: SCAL-344931 notes that after you edit an existing rule, the editor can show a stale "Please enter a complete security rule" message, but Save changes still works. Consider adding a troubleshooting note if this is not fixed in 26.12.0.cl.
+////
+
+== What users see when a column is protected
+
+Users who do not have access to a protected column will not see it in search suggestions, answers, Liveboards, or SpotIQ results. If an existing answer or Liveboard includes a protected column and the user does not have access, that column's data will not appear.
+
+Model and view columns derived from a protected base column are also protected automatically. Users who do not have access to the base column will not be able to see the derived column either.

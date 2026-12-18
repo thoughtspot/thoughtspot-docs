@@ -1,0 +1,154 @@
+= Understand groups and privileges
+:page-last_updated: 11/11/2026
+:linkattrs:
+:experimental:
+:page-aliases: /admin/users-groups/about-users-groups.adoc
+:jira: SCAL-351078
+:description: Creating groups and assigning users to them makes privilege management easier.
+
+
+
+Before people can sign in and use ThoughtSpot, you need to create a username, a password, and a membership in one or more groups for them.
+
+This page describes manual creation of users, groups, and privileges, but you can also manage users through SAML.
+
+[#privileges-and-groups]
+== Privileges and groups
+
+Privileges determine what kinds of actions users are allowed to do.
+You assign privileges to groups.
+Then, you create users and assign them to groups.
+This is how you grant users access to different capabilities in ThoughtSpot.
+
+Each group includes a set of privileges for its users.
+The privileges a group has determine the actions that its members are allowed to do.
+If a user belongs to more than one group, they will have the highest level of the privileges from all the groups they belong to.
+Plan your groups so that you can use them to assign a common set of privileges to multiple users.
+Good planning will pay off in ease of administration and a better search experience.
+
+There is a default group called *All*, which includes every user in ThoughtSpot.
+When you create a new user, they will be added to the *All* group automatically.
+You cannot delete the *All* group or remove members from it. Only users with either the *Can administer ThoughtSpot* or *Can share with all users* privilege can share an object with the *All* group.
+For the privileges that the *All* group and other default groups grant, see <<default-groups,Default groups>>.
+
+You can also have a hierarchy of groups.
+That is, groups can belong to (that is, be children of) other groups.
+When using group hierarchies, permissions are inherited from the parent group.
+So if you're a member of a sub-group, you would automatically have the privileges of the parent group.
+
+[#default-groups]
+== Default groups
+
+ThoughtSpot adds new users to the following groups by default.
+Knowing what each group grants helps you understand what a new user can do before you assign them to any other groups or roles.
+
+[#all-group]
+=== All group
+
+Membership::
+Every user is automatically added to the *All* group. On clusters with Orgs enabled, every user in every Org is a member. You cannot delete the *All* group or remove members from it.
+
+Privileges::
+The *All* group has only the default authoring privilege, which lets users create and edit their own Answers and Liveboards. It is not an administrator privilege.
+
+Privileges you can add::
+You can add only *Can download data* and *Can upload user data* to the *All* group. ThoughtSpot blocks any other privilege on the *All* group, including administrator privileges.
+
+With RBAC enabled::
+The *All* group is assigned a system *ALL* role that always grants the authoring privilege. This role must remain assigned to the *All* group. For more information about roles, see xref:rbac.adoc[Role-based access control].
+
+Content access::
+Members can see any object that is shared with the *All* group.
+
+[#demo-retail-group]
+=== Demo Data Retail group
+
+On clusters with Orgs enabled, ThoughtSpot provides a *Demo Data Retail* group so users can try building Answers and Liveboards with sample data.
+
+Membership::
+New users are added to the *Demo Data Retail* group by default. Org administrators can remove users from the group to revoke their access to the sample content.
+
+Privileges::
+None. The *Demo Data Retail* group has no privileges or roles assigned.
+
+Content access::
+Members can access the following sample content, which is owned by the system user:
++
+* The *(Sample) Retail - Apparel* data model, which is enabled for Spotter
+* The *Sample Sales Liveboard*
++
+Users might still see the sample content after you remove them from this group if they belong to another system group that also has access to it.
+
+
+////
+Deleting the group::
+Only a cluster administrator can delete the *Demo Data Retail* group. In the Primary Org, select *All Orgs* in the Org switcher, go to *Admin settings* > *User management* > *Groups*, and delete the group. Org administrators who try to delete the group see a permissions error.
+////
+
+
+Stopping automatic assignment::
+To stop ThoughtSpot from adding new users to the *Demo Data Retail* group by default, contact ThoughtSpot Support. Existing members stay in the group until an Org administrator removes them.
+
+[#default-access]
+=== What a new user can do by default
+
+A new user without administrator privileges can do the following by default:
+
+* Create and edit their own Answers and Liveboards, through the *All* group.
+* Access any object shared with the *All* group.
+* On clusters with Orgs enabled, access the sample *(Sample) Retail - Apparel* data model and *Sample Sales Liveboard*, through the *Demo Data Retail* group.
+
+All other capabilities come from the groups and roles that an administrator assigns.
+
+
+////
+[WARNING]
+====
+Do not add the *All* group or the *Demo Data Retail* group as a child of a group that has privileges. Members of a child group inherit the parent group's privileges, but the child group's *Privileges* tab does not show inherited privileges. For example, if the *Demo Data Retail* group is a child of an administrator group, every user in the *Demo Data Retail* group gets administrator privileges.
+====
+////
+
+
+[#list-of-privileges]
+== List of privileges
+
+[NOTE]
+====
+If your cluster has RBAC v2 object-control privileges enabled, four additional privileges
+are available: *Can create Liveboards*, *Can create Answers*, *Can analyze data*, and
+*Can administer schedules*.
+These privileges are managed through RBAC roles, not group privileges directly.
+For details, see xref:rbac.adoc#object-control-privileges[RBAC v2 object-control privileges].
+====
+
+Here are the different privileges, and the capabilities they enable:
+
+include::partial$privileges.adoc[]
+
+Privileges are additive, meaning that if a user belongs to more than one group, they will have the highest level of privileges from among the groups they are a member of.
+They are also inherited from the parent, so that a sub-group gets all the same privileges of its parent, all the way up the group hierarchy.
+
+If you add the privilege *Has administration privileges* to a group, note that all users in that group will be able to see all the data in ThoughtSpot.
+Administrators can see all data sources, and xref:security-rls.adoc#[Row-level security] does not apply to them.
+
+Permissions to see and edit tables, Models, and Liveboards are set when you share them with users and groups, as described in the topic xref:data-security.adoc#[Data security].
+
+The following table shows the intersection of user privilege and ability:
+include::partial$security-matrix.adoc[]
+
+'''
+> **Related information**
+>
+> * xref:group-management.adoc[Add a group and set security privileges]
+> * xref:user-management.adoc[Add a user]
+> * xref:user-management-okta.adoc[Create, edit, or delete a user using IAMv2]
+> * xref:admin-sign-in.adoc[Manage user logins and sessions]
+> * xref:user-sign-up.adoc[Allow users to sign up]
+
+'''
+> **image:tsu-logo.png[ThoughtSpot Training,role=light-only,width=400]image:tsu-logo-dark.png[ThoughtSpot Training,role=dark-only,width=400]**
+>
+> * We highly recommend that you register for the free User & Group Management course in ThoughtSpot University that covers the information in this article, and watch the https://training.thoughtspot.com/user-group-management/2499217[Understanding Users & Groups^] lesson.
+> * See other training resources at https://training.thoughtspot.com/[ThoughtSpot University^].
+
+'''

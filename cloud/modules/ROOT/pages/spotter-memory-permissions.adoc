@@ -1,0 +1,138 @@
+= Ontology permissions and governance
+:page-last_updated: Dec 9, 2026
+:author: Naomi
+:linkattrs:
+:experimental:
+:description: Spotter Memory has several permission levels that determine who can build, manage, and use memory
+:jira: SCAL-320863, SCAL-357250
+
+Who can change the Ontology follows the scope of each item. An item on a data model is governed by access to that data model. An item on an Analyst is governed by access to that Analyst.
+
+[#permission-levels]
+== Permission levels
+
+[cols="1,1,1",options="header"]
+|===
+| Level | Granted by | Gives
+
+| Admin
+| Org setup
+| Everything below, on every data model in the Org, plus admin settings
+
+| Can manage Spotter
+| Admin, Org level
+| Manage the Ontology on every data model the user can read; manage Spotter instructions; grant Manage ontology access
+
+| Data model edit access
+| Data model owner or admin
+| Manage the Ontology on that data model
+
+| Manage ontology access
+| Admin or Can manage Spotter holder, per data model
+| Manage the Ontology on that data model only
+
+| View access
+| Data model share
+| See the items on that data model; teach personal memory
+|===
+
+*Can manage Spotter vs Manage ontology access:* Manage ontology access is a per-data-model grant. Can manage Spotter is an Org-level privilege across every data model the user can read. Neither grants read access to a data model.
+
+[#feature-permissions]
+== Feature permissions
+
+[cols="1,1",options="header"]
+|===
+| Action | Who
+
+| View Ontology items
+| Anyone who can view the data model or analyst
+
+| Edit an item
+| Edit access, Manage ontology access or Can manage Spotter on the item's scope
+
+| Learn from a Liveboard
+| Edit access or Manage ontology access on the data models the Liveboard uses, or Can manage Spotter
+
+| Save to the Ontology from chat
+| Edit access or Manage ontology access on the data model, or Can manage Spotter
+
+| Accept or reject Self-learning suggestions
+| Edit access or Manage ontology access on the suggestion's data model, or Can manage Spotter
+
+| Export ontology
+| Can manage Spotter and view access on the data model, or admin
+
+| Import ontology
+| Can manage Spotter and edit access on the target data model, or admin
+
+| Delete a Liveboard from Sources
+| The user who added it, or admin
+
+| Save to personal memory
+| Any user, when personal memory is on
+
+| Manage Spotter instructions
+| Can manage Spotter or admin
+|===
+
+[#admin-settings]
+== Admin settings
+
+Go to *Admin > All Orgs > AI settings*.
+
+[cols="1,1,1",options="header"]
+|===
+| Setting | Default | Does
+
+| Personal memory
+| On
+| Turns personal memory on or off for all users. Turning it off stops Spotter applying personal memory; nothing is deleted
+
+| Remember this from conversation
+| Off in the walkthrough mock (confirm)
+| Shows the *Remember this* button below each answer. In *Configure user experience*, not Spotter 3 capabilities
+
+| Learning from past chats
+| On
+| An agent reads past chats and suggests data model and Ontology improvements on Self-learning > Chat suggestions. Follows your chat retention policy
+|===
+
+There is no setting to turn the Ontology off. Learning from Liveboards and conversations is always on with Spotter 3. The previous setting "Memory from Liveboards and chats" is removed.
+
+[#grant-manage-ontology-access]
+== Grant Manage ontology access
+
+. Open the data model in the Data workspace.
+. On the More menu image:icon-more-10px.png[more icon], select *Manage ontology access*.
+. Add users or groups and select *Save*.
+
+Only an admin can assign Can manage Spotter.
+
+[#who-should-get-which-access]
+== Who should get which access
+
+[cols="1,1",options="header"]
+|===
+| Person | Give
+
+| Spotter administrator for the Org
+| Can manage Spotter
+
+| Domain expert for one team's data (the sales power user on GTM)
+| Manage ontology access on that data model
+
+| Power users validating answers before rollout
+| Manage ontology access, or test without it and report findings
+
+| Everyone else
+| View access. They teach personal memory only
+|===
+
+[#security-notes]
+== Security notes
+
+* Ontology items are guidance, not access control. A "Never…" agent instruction does not hide data. Use row-level and column-level security.
+* Items can name columns. Column-level security is enforced at query execution, so values from restricted columns are never returned.
+* Can manage Spotter is Org scoped. It does not grant control across Orgs.
+* Admins cannot view another user's personal memory.

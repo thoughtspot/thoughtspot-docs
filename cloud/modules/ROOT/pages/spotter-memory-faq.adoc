@@ -1,0 +1,157 @@
+= Frequently asked questions for getting Spotter ready
+:page-last_updated: Apr 14, 2026
+:author: Naomi
+:jira: SCAL-300551, SCAL-320863, SCAL-344816
+:linkattrs:
+:experimental:
+:description: Explore frequently-asked questions for Ontology.
+
+This page covers the full setup journey for Spotter: use case discovery, data model readiness, instructions, and memory. Use the section headings to jump to what you need.
+
+== Ontology and memory transition
+
+[.faq]
+--
+What happened to Spotter memory?:: It is now the Ontology. Shared memory on a data model became Ontology items with five types. Personal memory did not change.
+
+What happened to Rules and Recipes?:: Rules became business definitions, metrics, data guides or agent instructions. Recipes became answer plans.
+
+What happened to my data model instructions, reference questions and business terms?:: For Spotter 3 customers, they have been converted into the Ontology. The originals are viewable but disabled, you cannot add new ones, and they will be removed in an upcoming release. See xref:spotter-legacy-memory.adoc[Legacy Ontology Sources].
+
+Where did Memory sources go?:: It is now *Ontology layer > Sources*. To see what Spotter knows, use *Ontology layer > Ontology*.
+
+Where is Download all memories?:: Replaced by *Export ontology*, which downloads a YAML file you can also import.
+
+Do I need to turn memory on?:: No. There is no setting. The Ontology is always on with Spotter 3.
+--
+
+== The Ontology
+
+[.faq]
+--
+Which type should I use?:: Ask in this order; the first yes wins. Does it say what a word or number means? A metric if it has a formula, otherwise a business definition. Is it the way to answer one recurring question? An answer plan. Is it a fact about the data? A data guide. Does it tell Spotter how to act? An agent instruction. See xref:spotter-ontology-types.adoc[Ontology types].
+
+Can I edit an item directly?:: Yes. Open it on the Ontology page and select *Edit*. Answer plan steps are read only; correct the answer in chat and select *Remember this*.
+
+Can I change an item's type?:: No. Create the right item in chat and delete or edit the wrong one.
+
+Can I add an item by hand?:: Select *Add to ontology*: *From Liveboard* or *From chat*. There is no blank form in 27.1.
+
+Where should a rule go: Spotter instructions, AI Context or the Ontology?:: See xref:spotter-where-to-write-context.adoc[Where to write context].
+
+Does re-running AI Context change the Ontology?:: No. AI Context lives on the data model. The Ontology is separate.
+--
+
+[#learning-from-liveboards]
+== Learning from Liveboards
+
+[.faq]
+--
+Can I set up Spotter without Liveboards?:: Yes. Correct Spotter in conversation and ask it to remember. Chat suggestions also build up as people use Spotter.
+
+Do I need to finish data model readiness first?:: No, but item quality depends on it. A poorly named model produces vague items.
+
+Does the Ontology refresh when the Liveboard changes?:: No. Review its items, or delete the Liveboard on Sources and learn from it again.
+--
+
+[#learning-from-conversations]
+== Learning from conversations
+
+[.faq]
+--
+Who can save to the Ontology from chat?:: Users with edit access or Manage ontology access on the data model, or Can manage Spotter. Everyone else saves to personal memory only.
+
+How do I know where a save went?:: Read the card: *Ontology updated* is shared, *Personal memory updated* is yours only.
+
+What does Remember this do?:: It saves how Spotter answered the question as an answer plan, so the next person who asks gets the same answer. An admin controls whether the button appears with *Admin > AI settings > Remember this from conversation*.
+--
+
+[#self-learning]
+== Self-learning
+
+[.faq]
+--
+Is anything saved without review?:: Only if someone turns on *Auto-approve* on Self-learning. Then the agent accepts every High confidence suggestion as soon as it appears. Low confidence suggestions still wait for review.
+
+Where do Chat suggestions come from?:: An agent reads past chats from every user and suggests data model and Ontology improvements. Confidence rises with the number of users who asked the same thing. An admin can turn this off with *Learning from past chats*.
+
+How are Liveboard suggestions picked?:: An agent ranks the Liveboards on your cluster by page views, number of visualizations, quality and recency.
+--
+
+[#personal-memory]
+== Personal memory
+
+[.faq]
+--
+Is personal memory part of the Ontology?:: No. It applies to one user and is not on the Ontology page.
+
+Can admins see a user's personal memory?:: No.
+
+Can personal memory be exported?:: No.
+--
+
+[#permissions]
+== Permissions
+
+[.faq]
+--
+What is the difference between Can manage Spotter and Manage ontology access?:: Can manage Spotter is Org level, across every data model the user can read. Manage ontology access is per data model.
+--
+
+[#staleness-and-updates]
+== Staleness and updates
+
+[.faq]
+--
+What happens when I rename a column or redefine a metric?:: Items do not refresh. Filter the Ontology page by the affected data model, review the items that use the column, and edit them.
+--
+
+[#environment-and-migration]
+== Environment and migration
+
+[.faq]
+--
+How do I move the Ontology from dev to prod?:: Export ontology on the source, Import ontology on the target. Both need Can manage Spotter. Import replaces, it does not merge. See xref:spotter-migrate-memory.adoc[Export and import Ontology].
+
+Does Export TML include the Ontology?:: No. Use Export ontology.
+--
+
+[#activation-checklist]
+== Activation checklist
+
+[cols="1,1,1",options="header"]
+|===
+| # | Check | Where
+
+| 1
+| One team and their real questions picked
+| Use case discovery
+
+| 2
+| Column names, synonyms and AI Context reviewed
+| Data model > Spotter optimization
+
+| 3
+| 1 to 3 trusted Liveboards learned
+| Ontology layer > Sources
+
+| 4
+| Items from each Liveboard reviewed and fixed
+| Ontology layer > Ontology, filtered by Scope to the data model; each item's Source names the Liveboard
+
+| 5
+| Converted instructions and legacy sources checked
+| The data model's Ontology tab; look for the From instructions tag
+
+| 6
+| Power users given Manage ontology access and their test questions pass
+| Data model ⋯ menu
+
+| 7
+| Spotter instructions set for Org-wide behavior
+| Spotter settings
+
+| 8
+| Self-learning reviewed weekly; Auto-approve off until trusted
+| Ontology layer > Self-learning
+|===

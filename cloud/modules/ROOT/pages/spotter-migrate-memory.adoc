@@ -1,0 +1,130 @@
+= Export and import Ontology
+:page-last_updated: Dec 9, 2026
+:author: Naomi
+:linkattrs:
+:experimental:
+:description: Learn how to export shared memory.
+:jira: SCAL-320863, SCAL-339595, SCAL-393595
+
+You can export the Ontology for one or more data models as a YAML file and import it into another data model, Org or cluster. Use this to move context from development to production, copy it across Orgs, or seed a new data model.
+
+[#what-moves]
+== What moves
+
+[cols="1,1,1",options="header"]
+|===
+| Content | Exported | Notes
+
+| Ontology items on the data model: all five types
+| Yes
+| Includes items converted from data model instructions, reference questions and business terms
+
+| Ontology items on an analyst
+| No
+| Export works per data model
+
+| Personal memory
+| No
+| Personal memory cannot be exported or imported
+
+| Spotter instructions
+| No
+| Copy them separately. See <<move-spotter-instructions,Spotter instructions>>
+
+| AI Context and synonyms
+| With the model TML
+| They live on the data model, not the Ontology
+|===
+
+The UI and the API use the same YAML format, so a file exported in one imports in the other as is.
+
+[#before-you-start]
+== Before you start
+
+* *To export:* Can manage Spotter and view access on the source data model, or admin.
+* *To import:* Can manage Spotter and edit access on the target data model, or admin.
+* The target data model has the columns the items refer to.
+
+IMPORTANT: Import replaces the Ontology on the target data model. It does not merge. Export the target first if you may need to roll back.
+
+[#export-from-the-ui]
+== Export from ThoughtSpot
+
+. Go to *Data workspace > Ontology layer > Ontology*.
+. Select the download icon next to *Add to ontology*. *Export ontology* opens.
+. Select one or more data models.
+. Select *Export*. A YAML file downloads, with a preview of its contents.
+
+You can also select *Export ontology* on a data model's More menu image:icon-more-10px.png[more icon]. That Model is preselected.
+
+[#import-from-the-ui]
+== Import from ThoughtSpot
+
+. Open the target data model in the Data workspace.
+. On the More menu image:icon-more-10px.png[more icon], select *Import ontology*.
+. Drop an Ontology export file (.yaml) or select it.
+. Review the dry run: item counts by type, errors, and warnings for columns not found on the target. Nothing changes on the target until you import.
+. Map each data model in the file to a target data model.
+. Read the replace warning, select the acknowledgement, and select *Import*.
+
+When the import finishes, open the target model's Ontology tab and check a few items.
+
+[#export-and-import-with-the-api]
+== Export and import with the API
+
+Use the REST API v2 to script migrations, for example, in a CI pipeline.
+
+. Call `+POST /api/rest/2.0/ai/memory/export+` with the GUIDs of one or more source data models. The response is the YAML file.
+. Optionally edit the file.
+. Call `+POST /api/rest/2.0/ai/memory/import+` with the file and the GUID of each target data model.
+
+Files exported from 26.8.0.cl still import. Recipes in them become answer plans.
+
+The API follows the same rules as the UI: replace, not merge; personal memory excluded.
+
+[#review-and-update-in-conversation-with-a-csv]
+== Review and update in conversation with a CSV
+
+For bulk edits without the API:
+
+. In Spotter, ask: _"Export the Ontology for this data model as a CSV."_
+. Edit the CSV: one row per item.
+. Upload it in the same conversation and ask Spotter to update the Ontology.
+
+Spotter shows an *Ontology updated* card for the changes.
+
+[#move-spotter-instructions]
+== Move Spotter instructions
+
+Spotter instructions are Org level and are not part of the Ontology.
+
+[cols="1,1",options="header"]
+|===
+| Option | How
+
+| API (recommended)
+| Read the instructions from the source Org and write them to the target with the Spotter instructions endpoints
+
+| Copy and paste
+| Copy the text from Spotter settings in the source and paste it into the target
+|===
+
+[#what-changed-from-26-12]
+== What changed from 26.12.0.cl
+
+[cols="1,1",options="header"]
+|===
+| 26.12.0.cl | 27.1.0.cl
+
+| Download all memories (JSON, inspection only)
+| Export ontology (YAML, importable)
+
+| Export memory TML, Import memory TML for reference questions and business terms
+| Removed. Their converted items travel in the Ontology export
+
+| Export TML option "Export associated Spotter memory"
+| Removed. Use Export ontology
+
+| Data model instructions copied by hand
+| Converted into items, so they travel in the Ontology export
+|===

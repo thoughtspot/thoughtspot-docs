@@ -1,0 +1,88 @@
+= AI Context
+:page-last_updated: Dec 9, 2026
+:author: Naomi
+:linkattrs:
+:experimental:
+:description: AI Context lets data modelers and analysts embed foundational business knowledge directly into a data model.
+:jira: SCAL-269831, SCAL-296785, SCAL-326606, SCAL-332296, SCAL-273104, SCAL-326606, SCAL-357250
+
+AI Context lets data modelers and analysts embed foundational business knowledge directly into a data model. It gives Spotter clear, permanent, reusable instructions on how to interpret and use specific columns and their values.
+
+Adding this layer of tacit knowledge improves Spotter's reasoning, reduces ambiguity, and helps it answer questions accurately for all users.
+
+[#how-is-ai-context-different-from-the-ontology]
+== How is AI Context different from the Ontology?
+
+AI Context is part of the data model's metadata. It describes one column: what it is and how its values are written. Spotter reads it when it picks columns for a question.
+
+The Ontology holds business logic that spans columns: business definitions, metrics, answer plans, data guides, and agent instructions. It decides which column to use and what a term means. See xref:spotter-where-to-write-context.adoc[Where to write context].
+
+== How to use AI Context
+
+NOTE: You must have edit access to the data model to use this feature.
+
+=== Prerequisites
+
+The quality of the auto-generated context is highly dependent on its inputs: the column name, its description, and its indexed values. Before generating AI context, get these right.
+
+Review names and descriptions:: Make column names descriptive (Monthly_Revenue, not col_rev) and descriptions clear, accurate and current.
+Enable indexing (critical):: Indexing attribute columns lets the AI see the values, which improves the generated context. Shortcut: on the *Spotter optimization* tab, select *Enable indexing > View suggestions*.
++
+NOTE: The index can take five to ten minutes to build after you enable it. Wait for it to finish before generating AI Context.
+
+=== Generate AI Context
+
+. Open the data model.
+. Select the *Spotter optimization* tab, scroll to *AI context*, and click *Generate*
++
+image::ai-context.png[]
+
+. When the process completes (several minutes), the *AI Context* field next to *Column Description* is filled for the Model's columns.
+. Review the suggestions. Edit, add to, or rewrite the context for any column.
+
+Since 26.9.0.cl, AI Context generates automatically when you create a data model. Automatic generation is supported for data models with fewer than 1,000 columns.
+
+== Key use cases
+
+
+Column prioritization (disambiguation):: When a Model has multiple similar columns, you can tell Spotter which one to prefer.
+Example;; For a Model with both "Order Date" and "Ship Date", the AI Context for "Order Date" could be: "Describes the date on which item was purchased/ ordered. For general queries about sales or business activity, prefer using this column over Ship Date unless specified by the user."
+
+NOTE: If the choice depends on the topic ("for bookings, use Close Date"), save it as an agent instruction in the Ontology instead. AI Context on each column should still say what the column is.
+
+Define column-level rules:: Set default handling that an analyst would apply to the column.
+Example;; For a "Revenue" column, the context could be: "Exclude null values from this column when using it for analysis."
+
+Interpret non-standard data:: Teach Spotter how to handle unique data formats or company-specific abbreviations.
+Example (shortforms);; For a column containing the value "MP", the context could be: "Contains medicine names as shortforms. Medicine name 'Metoprolol' is stored as 'MP'."
+Example (date formats);; For a column with values like "Jan14", the context could be: "This date is in 'MonYY' format. 'Jan14' means January 2014."
+
+== Best practices
+
+[cols="1,1",options="header"]
+|===
+| Practice | How
+
+| Start with auto-generation
+| Use Generate AI Context as a first draft, then refine
+
+| Be direct and instructional
+| Write a clear command for the AI, not a note for a human. Aim for about 200 characters
+
+| Focus on high-impact columns
+| Frequently used, ambiguous, or tied to complex rules
+
+| Iterate and test
+| Ask Spotter test questions after each change. Refining context is an iterative process
+|===
+
+== Key behaviors and limitations
+
+
+Overwrite behavior:: Re-running Generate AI Context rewrites all existing AI Context, including manual edits. This is to ensure the context is consistent across the entire Model.
+
+Model-level column scope:: AI Context is bound to the data model column. It does not sync back to the underlying table.
+
+Character limit:: 400 characters maximum. Auto-generation targets 150 to 250 characters.
+
+Not part of the Ontology:: Export ontology does not include AI Context; it travels with the Model TML.
