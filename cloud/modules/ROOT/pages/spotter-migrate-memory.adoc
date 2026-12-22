@@ -1,130 +1,67 @@
-= Export and import Ontology
-:page-last_updated: Dec 9, 2026
+= Migrate memory
+:page-last_updated: Jul 28, 2025
 :author: Naomi
 :linkattrs:
 :experimental:
 :description: Learn how to export shared memory.
-:jira: SCAL-320863, SCAL-339595, SCAL-393595
+:jira: SCAL-320863, SCAL-339595
 
-You can export the Ontology for one or more data models as a YAML file and import it into another data model, Org or cluster. Use this to move context from development to production, copy it across Orgs, or seed a new data model.
+Since 26.8.0.cl, you can export the shared memory Spotter has built for a data model and import it into another data model, Org, or cluster using the REST API v2. Use this to carry memory from development to production, replicate it across Orgs, or seed a new data model with Rules and Recipes from an existing one.
 
-[#what-moves]
-== What moves
+There is no import option in the UI. Migration across environments is API only. To review and bulk-update memory without the API, use the conversation CSV flow described below.
 
-[cols="1,1,1",options="header"]
+NOTE: Personal memory is not included. The export and import APIs work on Model-level shared memory only. Personal memory cannot be exported or imported, by API or otherwise. Users can view their own personal memory by asking Spotter *"What do you know about me?"*.
+
+== What can be migrated
+
+[options="header"]
 |===
-| Content | Exported | Notes
+| Memory | Export | Import | Path
 
-| Ontology items on the data model: all five types
-| Yes
-| Includes items converted from data model instructions, reference questions and business terms
-
-| Ontology items on an analyst
-| No
-| Export works per data model
-
-| Personal memory
-| No
-| Personal memory cannot be exported or imported
-
-| Spotter instructions
-| No
-| Copy them separately. See <<move-spotter-instructions,Spotter instructions>>
-
-| AI Context and synonyms
-| With the model TML
-| They live on the data model, not the Ontology
+| Shared memory: Rules and Recipes for a data model | Yes | Yes | <<option-1-migrate-with-the-api-recommended,REST API v2>>
+| Shared memory: review and bulk-edit in place | Yes (CSV) | Yes (CSV) | <<option-2-review-and-update-memory-in-conversation-with-a-csv,Conversation with Spotter>>
+| Personal memory | No | No | Not supported
+| Reference questions and business terms | Yes | Yes | TML, see xref:spotter-migrate-legacy.adoc[Migrate legacy memory sources]
+| Spotter instructions and data model instructions | Yes | Yes | REST API v2, see xref:spotter-migrate-instructions.adoc[Migrate instructions]
 |===
 
-The UI and the API use the same YAML format, so a file exported in one imports in the other as is.
+NOTE: The *Download all memories* button is not an export for migration. The JSON file downloaded from the Memory sources page is for inspection only and cannot be imported. To move memory between environments, use the API export below.
 
-[#before-you-start]
 == Before you start
 
-* *To export:* Can manage Spotter and view access on the source data model, or admin.
-* *To import:* Can manage Spotter and edit access on the target data model, or admin.
-* The target data model has the columns the items refer to.
+- **Privileges to export:** *Can manage Spotter* and at least view access to the source data model, or admin access.
+- **Privileges to import:** *Can use Spotter* and edit access to the target data model, or the Spotter coaching privilege, or admin access.
+- **Target data models must exist** before you import. The import resolves data model identifiers on the target. Unknown identifiers fail the import.
+- **Import replaces, it does not merge.** Importing overwrites all existing shared memory on every data model referenced in the file. Export the target first if you want to keep what is already there.
+- **Column names are not validated.** The import checks structure and limits, not whether column names exist on the target model. Fix column names in the file before importing.
 
-IMPORTANT: Import replaces the Ontology on the target data model. It does not merge. Export the target first if you may need to roll back.
+[#option-1-migrate-with-the-api-recommended]
+== Option 1: Migrate with the API (recommended)
 
-[#export-from-the-ui]
-== Export from ThoughtSpot
+The REST API v2 exposes two endpoints:
 
-. Go to *Data workspace > Ontology layer > Ontology*.
-. Select the download icon next to *Add to ontology*. *Export ontology* opens.
-. Select one or more data models.
-. Select *Export*. A YAML file downloads, with a preview of its contents.
+----
+POST /api/rest/2.0/ai/memory/export
+POST /api/rest/2.0/ai/memory/import
+----
 
-You can also select *Export ontology* on a data model's More menu image:icon-more-10px.png[more icon]. That Model is preselected.
+The workflow has three steps:
 
-[#import-from-the-ui]
-== Import from ThoughtSpot
+1. **Export from the source.** Call the export endpoint with the GUIDs of one or more source data models. The response is a YAML file listing every memory item (Rules, Recipes, and always-apply rules) with the data model it belongs to.
+2. **Edit the file for the target.** Update each item's data model identifier (`guid` or `obj_id`) to point at the target model. If column names differ between environments, fix them in the file. Edit existing entries only; do not add new items by hand.
+3. **Dry run, then import.** Call the import endpoint with `dry_run: true` to validate the file and preview counts without writing anything. When it is clean, call again with `dry_run: false`. The import replaces the existing shared memory on the referenced data models. It is all or nothing: if any item fails, the target is rolled back.
 
-. Open the target data model in the Data workspace.
-. On the More menu image:icon-more-10px.png[more icon], select *Import ontology*.
-. Drop an Ontology export file (.yaml) or select it.
-. Review the dry run: item counts by type, errors, and warnings for columns not found on the target. Nothing changes on the target until you import.
-. Map each data model in the file to a target data model.
-. Read the replace warning, select the acknowledgement, and select *Import*.
+Personal memory is not part of the export or the import.
 
-When the import finishes, open the target model's Ontology tab and check a few items.
+For request and response schemas, the YAML field reference, size and character limits, and the validation error reference, see the link:https://developers.thoughtspot.com/docs/spotter-memory-migration[Spotter memory migration API documentation]. You can also try the calls in the link:https://developers.thoughtspot.com/docs/restV2-playground[REST API v2 playground].
 
-[#export-and-import-with-the-api]
-== Export and import with the API
+[#option-2-review-and-update-memory-in-conversation-with-a-csv]
+== Option 2: Review and update memory in conversation with a CSV
 
-Use the REST API v2 to script migrations, for example, in a CI pipeline.
+To review or correct shared memory in bulk without the API, ask Spotter to export it as a CSV inside a conversation, edit the file, and upload it back in the same conversation.
 
-. Call `+POST /api/rest/2.0/ai/memory/export+` with the GUIDs of one or more source data models. The response is the YAML file.
-. Optionally edit the file.
-. Call `+POST /api/rest/2.0/ai/memory/import+` with the file and the GUID of each target data model.
-
-Files exported from 26.8.0.cl still import. Recipes in them become answer plans.
-
-The API follows the same rules as the UI: replace, not merge; personal memory excluded.
-
-[#review-and-update-in-conversation-with-a-csv]
-== Review and update in conversation with a CSV
-
-For bulk edits without the API:
-
-. In Spotter, ask: _"Export the Ontology for this data model as a CSV."_
-. Edit the CSV: one row per item.
-. Upload it in the same conversation and ask Spotter to update the Ontology.
-
-Spotter shows an *Ontology updated* card for the changes.
-
-[#move-spotter-instructions]
-== Move Spotter instructions
-
-Spotter instructions are Org level and are not part of the Ontology.
-
-[cols="1,1",options="header"]
-|===
-| Option | How
-
-| API (recommended)
-| Read the instructions from the source Org and write them to the target with the Spotter instructions endpoints
-
-| Copy and paste
-| Copy the text from Spotter settings in the source and paste it into the target
-|===
-
-[#what-changed-from-26-12]
-== What changed from 26.12.0.cl
-
-[cols="1,1",options="header"]
-|===
-| 26.12.0.cl | 27.1.0.cl
-
-| Download all memories (JSON, inspection only)
-| Export ontology (YAML, importable)
-
-| Export memory TML, Import memory TML for reference questions and business terms
-| Removed. Their converted items travel in the Ontology export
-
-| Export TML option "Export associated Spotter memory"
-| Removed. Use Export ontology
-
-| Data model instructions copied by hand
-| Converted into items, so they travel in the Ontology export
-|===
+1. Open a Spotter conversation on the data model whose memory you want to update. You need shared memory write access on that Model.
+2. Ask Spotter to export its memory: *"Export all your memories for this data model as a CSV."* Spotter returns a CSV file with one row per memory entry.
+3. Open the CSV and update the entries: correct definitions, fix column names, or remove rows you no longer want.
+4. Upload the edited CSV in the same conversation and ask Spotter to apply it: *"Here is the updated memory CSV. Update your memories to match this file."*
+5. Spotter confirms what it changed. Ask it to repeat back a few entries to verify.
