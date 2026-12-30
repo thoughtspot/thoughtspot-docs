@@ -1,10 +1,10 @@
 = Integrate Databricks Metric Views
-:page-last_updated: Dec 18, 2026
+:page-last_updated: Dec 30, 2026
 :linkattrs:
 :experimental:
 :page-layout: default-cloud
 :author: Naomi
-:jira: SCAL-313895, SCAL-352278, SCAL-352369
+:jira: SCAL-313895, SCAL-352278, SCAL-352369, SCAL-363865
 :description: ThoughtSpot's Databricks Metric Views integration allows you to import your semantic layer into ThoughtSpot Models.
 
 ThoughtSpot integrates with Databricks Metric Views, allowing you to leverage semantic models defined in Databricks in ThoughtSpot. This enables centralized metric and business logic management in Databricks, while providing a seamless analytics experience in ThoughtSpot, by leveraging Databricks’s semantic layer. The integration is designed for flexibility, efficiency, and to improve data governance and discoverability.
@@ -79,9 +79,13 @@ include::partial$model-resync.adoc[]
 
 == Limitations
 
-If the semantic model has two or more tables, then the tables must have joins defined.
+Joins:: If the semantic model has two or more tables, then the tables must have joins defined.
 
-Some Databricks functions may not be supported in ThoughtSpot.
 
-If you do a resync, you will lose your locally-made edits and Databricks will be considered the source of truth.
+Functions:: Some Databricks functions may not be supported in ThoughtSpot.
 
+Resync:: If you do a resync, you will lose your locally-made edits and Databricks will be considered the source of truth.
+
+Duplicate measures:: This happens when display names are added in Databricks after the Metric View has already been imported into ThoughtSpot. The first import created the measures with their original names. On the next refresh, we rebuild the Model using the new display names and compare it with the existing Model by formula name, so that formulas users added themselves aren’t lost. The original measures no longer match any name, so they are treated as user-added formulas and kept.
++
+If the display names are already there at the first import, this doesn’t happen.
